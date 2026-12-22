@@ -95,7 +95,7 @@ add_para(doc, "Live: https://louxiang.louxiang.workers.dev · Repo: https://gith
 # abstract
 p = doc.add_paragraph()
 p.paragraph_format.space_after = Pt(6)
-r = p.add_run(clean(abstract).strip())
+r = p.add_run(clean(abstract).replace("noindent", "").strip())
 r.font.size = Pt(9.5)
 r.italic = True
 r.font.name = "Times New Roman"
