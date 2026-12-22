@@ -1,55 +1,41 @@
-# Loop 1 · 构思与示意
+# Scope — frozen for final submission (2026-12-22)
 
-## 目标（/goal 等价陈述）
+**/goal statement.** One chapter, 1640 京师大疫: a rat that does not understand history survives in a Beijing alley, ages
+through two years in twelve days, witnesses four events through its senses only, collects twelve fragments, and
+assembles them into four competing explanations. The game never decides which explanation is true; an AI layer
+writes lines, a reconstruction, a verdict and a speculation, and everything it writes is labelled and falls back locally.
 
-> 用一只鼠的感官，走完六段中国城市史（960 / 1347 / 1640 / 1910 / 1958 / 2020）；
-> 让玩家亲手触碰「鼠的行为如何改变人的历史」，同时不把鼠写成有道德判断的人；
-> 所有史实可核，推断与设计要标出来；最后部署成一条公开链接，供同学试玩与反馈。
+## What is in scope
 
-## Plan-mode 问答（本项目的真实决策记录）
+- One era (`ming1640`), four events (`shanxi`, `beijingPlague`, `nineGates`, `jiashen`).
+- Survival: hunger, thirst, stamina, health, disease, nest, pups, lineage.
+- Lifespan: six game-days per year, twelve days for about two years; young / adult / old; speed and hunger effects;
+  old-age death, lineage continues. HUD shows winter count and a fur-and-steps bar, never a year.
+- Evidence: twelve fragments, four hypotheses (miasma / rats / water / divine punishment), three endings; board is a list.
+- Humans: personal reaction profiles, vision cone and hearing, alert search, cat shooing, small talk; four special NPCs
+  tied to events.
+- AI layer via Cloudflare Worker: `/api/npc`, `/api/judge`, `/api/reconstruct`, `/api/speculate`; every request has a local fallback.
+- Deployment: https://louxiang.louxiang.workers.dev (single-file HTML, about 1.8 MB).
 
-在动手前，先问清楚再写代码。下面是被问的问题与选定的答案，按时间顺序整理。
+## Non-goals (explicitly out)
 
-| # | 问题 | 选项 | 选定 | 理由 |
-| --- | --- | --- | --- | --- |
-| 1 | 游戏核心是什么 | 生存 / 解谜 / 叙事 | 生存 + 观察 | 鼠的日常是觅食、躲藏、繁殖，历史是它路过的环境 |
-| 2 | 视角 | 第三人称 / 第一人称 | 两者可切换（V） | 第三人称看得清世界，第一人称看得见"矮" |
-| 3 | 历史的呈现 | 旁白 / 事件卡 / 双声道 | 双声道（鼠的名字 + 人的名字 + 史实） | 让"命名"与"感受"错位成为机制 |
-| 4 | 鼠有没有道德 | 有 / 无 | 无（不评判、不奖惩） | 设计文档第 3 节；鼠账只记录不评价 |
-| 5 | 结局 | 胜负 / 判词 | 判词（LLM 评审） | 让"这一段鼠生留下了什么"由评审回答，而非作者 |
-| 6 | 部署 | 本地 / 单文件 / 云 | 单文件 + Cloudflare Workers | 打开网址即可玩，密钥留在服务端 |
-| 7 | 性能 | 画质优先 / 帧率优先 | 帧率优先（自适应分辨率 + 低帧降级） | 玩家反馈掉帧 |
-| 8 | 人物 AI | 直线 / 寻路 | 格子 BFS | 直线会贴墙磨 |
-| 9 | 支线 | 无 / 有 | 六条，各有后果 | 玩家反馈支线不明显 |
-| 10 | 人鼠关系 | 抽象 / 具体的人 | 每段一个低处的人 + 一个高处的人 | 权力结构不同，互动方式也不同 |
+- No other eras or migration; no second chapter.
+- No Zhao orphan story, no Unity/Tuanjie/Unreal port.
+- No drag-and-drop evidence board; no multiplayer.
 
-## 计划文件（写下来才执行）
+## Key decisions (plan-mode Q&A, condensed)
 
-1. **史料与主张**：每条史事标「据 / 推断 / 设」，能给出页码或卷次就给（见 `../final project/陋巷纪年/js/data/era-*.js` 与 `data/claims.json`）。
-2. **核心机制**：六条状态、鼠账四量、三段阈值、六段各一个动词。
-3. **界面**：观察卡（双声道）、史册（鼠账/住户/认得你的人/高处的人）、判词。
-4. **验证**：先脚本化探针，再上 vitest + Playwright（本目录）。
-5. **上线**：单文件构建 → Cloudflare Pages + Workers。
+| # | Question | Decision | Why |
+| --- | --- | --- | --- |
+| 1 | Core | survival + observation | a rat's day is forage, hide, breed; history is the weather |
+| 2 | History | rat senses only; explanation outside the game | the rat cannot understand history |
+| 3 | Verdict | no canonical truth; three endings | four accounts, not one |
+| 4 | AI | text only; never rules | labels and fallbacks make it safe |
+| 5 | Lifespan | two years, compressed to 12 days | visible inside one session |
+| 6 | Humans | perception cone + per-person reaction profile | realism of the alley |
 
-## 我改过的计划（计划不是一次定死的）
+## Boundaries
 
-- 原计划只做第三人称；后来加了第一视角。
-- 原计划结局是文字总结；后来换成 LLM 判词，因为"总结"等于作者替玩家下结论。
-- 原计划六段共用一套循环；玩家反馈后改成"每段一个动词"。
-- 原计划无存档；玩家反馈"关掉就重来"后补了快照与"继续"。
-
-## 现场怎么演
-
-1. 打开本文件，指认「目标陈述」与上面 10 条问答。
-2. 打开 `schematic.md` 的 Mermaid 图，说明四条回路怎么接在一起。
-3. 说明 Plan 模式的产出不是图，而是**这些被选定的答案**以及它们后来被改掉的地方。
-
-## 建模路线的三次改道（计划不是一次定死的）
-
-| 时间 | 路线 | 为什么改 |
-| --- | --- | --- |
-| 第一版 | 程序化拼装：一个部件一个 Mesh（方块、圆柱、球） | 最快能跑，但关节有缝、人脸是贴片 |
-| 第二版 | 骨骼 + 蒙皮：16 根骨骼、一个合并几何、自动权重 | 部件拼装到头了；蒙皮一次 draw call，关节连续 |
-| 第三版 | 内嵌 GLB：把扫描头 base64 塞进单文件，GLTFLoader 转经典脚本 | 程序化做不出"雕刻级"的脸；管线已通，但资产不合适，暂列 `?realhead=1` 试用 |
-
-每次改道都留了退路：`?skin=0` 回退拼装模型，`?realhead=1` 才挂真头。
+- Every claim tagged 据 / 推断 / 设 in `week-10/data/claims.json`.
+- No modern vocabulary in generated dialogue; only collected fragments may be cited in a reconstruction.
+- One chapter only: 1640.
