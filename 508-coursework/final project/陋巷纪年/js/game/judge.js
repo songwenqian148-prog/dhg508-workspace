@@ -18,7 +18,10 @@ function judgeEndpoint() {
     if (saved) return saved;
   } catch (e) { /* ignore */ }
   // 线上部署时用同域的 /api/judge（Cloudflare Pages Function）；本地用 8791 代理
-  if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) return '/api/judge';
+  if (typeof location !== 'undefined' && /^https?:$/.test(location.protocol)) {
+    if (location.hostname && /github\.io$/.test(location.hostname)) return 'https://louxiang.louxiang.workers.dev/api/judge';
+    return '/api/judge';
+  }
   return DEFAULT_JUDGE_ENDPOINT;
 }
 
