@@ -1,0 +1,61 @@
+{
+  "game": "https://louxiang.louxiang.workers.dev",
+  "collected_at": "2026-11-02",
+  "note": "raw 为转述的玩家原话（不是逐字记录）；来源是公开链接试玩。两位朋友的逐字原话仍待补。",
+  "friends": [
+    {
+      "id": "friend-1",
+      "how": "公开链接 https://louxiang.louxiang.workers.dev（电脑 Chrome）",
+      "raw": "出现严重掉帧，建议游戏做成 120 帧。",
+      "verbatim": false,
+      "category": "性能",
+      "fix": "像素比上限 2→1.25；阴影 PCFSoft→PCF；自适应分辨率 0.6–1.0；粒子池空闲栈 O(1)；连续低帧率自动关阴影并降分辨率；F3 面板可看 FPS/ms/calls/tris。",
+      "regression_test": "tests/unit/feedback.spec.js › 回归：掉帧 → 自适应分辨率与低帧降级仍在"
+    },
+    {
+      "id": "friend-2",
+      "how": "同上（公开链接，电脑 Chrome）",
+      "raw": "人物老是撞墙。",
+      "verbatim": false,
+      "category": "AI",
+      "fix": "新增格子 BFS 寻路（js/game/nav.js）；moveToward 远距离走路径点；0.7 秒内几乎没位移就清路径并把「到了」返回给调用者，让它换目标。",
+      "regression_test": "tests/unit/feedback.spec.js › 回归：人物撞墙 → BFS 寻路与卡住检测仍在"
+    },
+    {
+      "id": "friend-3",
+      "how": "公开链接试玩（转述）",
+      "raw": "猫卡在墙里出不来。",
+      "verbatim": false,
+      "category": "猫 AI",
+      "fix": "猫改走地面路径（不再把墙当路）；卡进实体格时自动脱困（找最近可走格）；巡逻目标要求真的走得到。",
+      "regression_test": "tests/unit/nav.spec.js › 猫走地面路径 + 卡住自动脱困"
+    },
+    {
+      "id": "friend-4",
+      "how": "公开链接试玩（转述）",
+      "raw": "路人行为低能，老是撞墙。",
+      "verbatim": false,
+      "category": "AI",
+      "fix": "moveToward 加切向滑墙（±0.9/±1.7/±2.4 弧度试探）；0.45 秒换目标；1.0 秒直接脱困；newWp 校验可达性。",
+      "regression_test": "tests/unit/nav.spec.js › 撞墙：切向滑走 + 换目标 + 脱困"
+    },
+    {
+      "id": "friend-5",
+      "how": "公开链接试玩（转述）",
+      "raw": "猫的建模有严重问题。",
+      "verbatim": false,
+      "category": "猫建模",
+      "fix": "猫模型重写（比例失控 1.28→0.57 宽）；找到根因：眨眼时把眼睛 scale 设成 1，眼睛变成两片大板——改成乘基准缩放。",
+      "regression_test": "tests/unit/nav.spec.js › 猫：眨眼不会把眼睛放大"
+    },
+    {
+      "id": "friend-6",
+      "how": "公开链接试玩（转述）",
+      "raw": "剧情关键 NPC 不够明显。",
+      "verbatim": false,
+      "category": "可读性",
+      "fix": "剧情人物加常驻名牌（锚在头骨上方，支线可接时变亮）；小地图加金色/浅绿圆点。",
+      "regression_test": "tests/unit/nav.spec.js › 剧情人物名牌与小地图标记"
+    }
+  ]
+}

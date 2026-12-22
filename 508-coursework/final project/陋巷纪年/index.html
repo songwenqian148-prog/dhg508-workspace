@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陋巷纪年 · 一章：1640</title>
+<style>
+:root{
+  --gold:#d9bf82; --gold2:#f0dba8; --ink:#0c0a08; --ink2:#14100c;
+  --line:#5b4a30; --text:#d8cdb8; --dim:#9b8f78; --red:#d4573f; --green:#9ec46a; --blue:#6fa8c8;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#050403;color:var(--text);
+  font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif;user-select:none;-webkit-font-smoothing:antialiased}
+#gameCanvas{position:fixed;inset:0;display:block;cursor:grab}
+#gameCanvas:active{cursor:grabbing}
+#hud{position:fixed;inset:0;pointer-events:none;z-index:10}
+.panel{position:absolute;background:linear-gradient(180deg,rgba(16,13,9,.88),rgba(10,8,6,.82));
+  border:1px solid var(--line);box-shadow:0 0 0 1px rgba(0,0,0,.75),inset 0 0 22px rgba(0,0,0,.55);
+  padding:9px 11px;font-size:13px;line-height:1.6}
+.panel::before,.panel::after{content:"";position:absolute;width:7px;height:7px;border:1px solid #8a7042;opacity:.75}
+.panel::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
+.panel::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
+
+/* ---------- top left ---------- */
+#hudTL{left:12px;top:12px;width:326px}
+#eraTag{font-size:17px;color:var(--gold2);letter-spacing:3px}
+#eraSub{font-size:11px;color:var(--dim);letter-spacing:1px;margin-top:1px}
+.hr{height:1px;background:linear-gradient(90deg,#6b5636,transparent);margin:6px 0}
+.row{display:flex;justify-content:space-between;gap:10px;color:var(--dim);font-size:12px}
+.row b{color:var(--gold);font-weight:400}
+#objTag{margin-top:4px;font-size:11.5px;line-height:1.75;color:#b9a77f}
+#objTag .ok{color:var(--green)}
+#objTag .no{color:#8a7a5a}
+#objTag .ev{color:var(--red)}
+
+/* ---------- bottom left ---------- */
+#hudBL{left:12px;bottom:12px;width:290px}
+.bar{display:flex;align-items:center;gap:7px;margin:3px 0;font-size:11px}
+.bar .lab{width:32px;color:var(--dim);letter-spacing:1px}
+.bar .tr{flex:1;height:9px;background:#161209;border:1px solid #000;box-shadow:0 0 0 1px #3a2e1e;position:relative;overflow:hidden}
+.bar .tr i{display:block;height:100%;width:100%;transition:width .18s linear}
+.bar .num{width:26px;text-align:right;color:#8b7d63;font-size:10px}
+#hpF{background:linear-gradient(90deg,#8c2a22,#c8473a)}
+#hungerF{background:linear-gradient(90deg,#8a5a1e,#c08a34)}
+#thirstF{background:linear-gradient(90deg,#274d68,#4a86ad)}
+#stamF{background:linear-gradient(90deg,#3d6b32,#6b9a52)}
+#disF{background:linear-gradient(90deg,#5a3a72,#8f5aa8)}
+#scentF{background:linear-gradient(90deg,#7a5c1c,#c2a040)}
+
+/* ---------- bottom right ---------- */
+#hudBR{right:12px;bottom:12px;width:292px;text-align:right;font-size:11.5px;color:#a2947a;line-height:1.7}
+#hudBR b{color:var(--gold);font-weight:400}
+#hudBR .tip{margin-top:4px;font-size:10.5px;color:#7e7159}
+#hudBR .hint{color:#b9a77f}
+
+/* ---------- minimap ---------- */
+#miniWrap{position:fixed;right:12px;top:12px;z-index:11;border:1px solid var(--line);
+  box-shadow:0 0 0 1px #000,0 0 18px rgba(0,0,0,.6);background:#070604;padding:3px}
+#mini{display:block;image-rendering:pixelated;width:138px;height:138px}
+#miniLabel{font-size:10px;color:#8a7c60;letter-spacing:1px;text-align:center;padding-top:2px}
+#eventTag{position:fixed;z-index:12;transform:translate(-50%,-50%);pointer-events:none;display:none;
+  font-size:15px;color:#ffd98a;text-shadow:0 0 8px #d08a20,0 2px 2px #000;letter-spacing:2px;white-space:nowrap}
+#eventTag small{display:block;font-size:10px;color:#e8c98a;letter-spacing:0;text-align:center}
+
+/* ---------- historic feed ---------- */
+#feed{position:fixed;right:12px;top:176px;bottom:220px;width:300px;z-index:9;
+  background:linear-gradient(180deg,rgba(12,10,7,.72),rgba(8,7,5,.55));
+  border-left:1px solid rgba(120,98,60,.45);padding:8px 10px 10px;overflow:hidden;
+  display:flex;flex-direction:column;gap:6px}
+#feedHead{font-size:11px;letter-spacing:3px;color:#a98f5c;border-bottom:1px solid rgba(120,98,60,.4);padding-bottom:4px;flex:0 0 auto}
+#feedHead span{float:right;letter-spacing:0;color:#7e6b48}
+#feedList{overflow:hidden;display:flex;flex-direction:column;gap:5px;flex:1 1 auto}
+.feedItem{font-size:11.5px;line-height:1.65;color:#a89b82;border-left:2px solid #4a3c22;padding-left:7px;
+  animation:feedIn .5s ease}
+.feedItem b{color:#d9bf82;font-weight:400}
+.feedItem.wit{border-left-color:#b8862c;color:#c9b58c}
+.feedItem.wit b{color:#f0dba8}
+@keyframes feedIn{from{opacity:0;transform:translateX(12px)}to{opacity:1;transform:none}}
+
+/* ---------- center bits ---------- */
+#prompt{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);z-index:11;
+  background:rgba(12,10,8,.86);border:1px solid var(--line);box-shadow:0 0 0 1px #000;
+  padding:5px 16px;font-size:13.5px;letter-spacing:1px;color:var(--gold2);display:none;white-space:nowrap}
+#chanWrap{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);width:230px;height:8px;
+  background:#14100a;border:1px solid #000;box-shadow:0 0 0 1px #4a3a26;z-index:11;display:none}
+#chanFill{height:100%;width:0;background:linear-gradient(90deg,#c8a03c,#f0d078)}
+#combo{position:fixed;left:50%;bottom:146px;transform:translateX(-50%);z-index:11;display:none;
+  font-size:15px;color:#f0c060;letter-spacing:2px;text-shadow:0 0 10px rgba(220,150,40,.7),0 2px 2px #000}
+#combo b{font-size:22px;color:#ffe08a;font-weight:400}
+#toasts{position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:22;display:flex;flex-direction:column;
+  align-items:center;gap:5px;pointer-events:none;width:520px}
+.toast{background:rgba(12,10,8,.9);border:1px solid #4a3a26;box-shadow:0 0 0 1px #000;
+  padding:4px 14px;font-size:12.5px;color:var(--gold2);letter-spacing:.5px;animation:toastIn .28s ease;text-align:center}
+.toast.warn{color:#e8836a;border-color:#6a2a22}
+.toast.good{color:#b6d488;border-color:#3f5a2c}
+.toast.hist{color:#f0dba8;border-color:#8a6a2a;background:rgba(30,22,10,.95);letter-spacing:1px}
+.toast.ach{color:#ffd98a;border-color:#a07c30;background:rgba(34,24,8,.95)}
+@keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#floaters{position:fixed;inset:0;z-index:12;pointer-events:none;overflow:hidden}
+.floater{position:absolute;font-size:13px;color:#e8c860;text-shadow:0 2px 3px #000;transform:translate(-50%,-50%);
+  animation:floatUp 1.15s ease-out forwards;white-space:nowrap}
+.floater.warn{color:#e86a52}.floater.good{color:#b6d488}.floater.hist{color:#ffd98a;font-size:15px}
+@keyframes floatUp{0%{opacity:0;transform:translate(-50%,-50%) scale(.8)}
+  20%{opacity:1;transform:translate(-50%,-60%) scale(1.05)}
+  100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:8;box-shadow:inset 0 0 170px 60px rgba(140,16,8,0);transition:box-shadow .25s}
+#banner{position:fixed;left:0;right:0;top:22%;z-index:20;display:none;flex-direction:column;align-items:center;
+  pointer-events:none;text-align:center}
+#bannerT{font-size:38px;letter-spacing:12px;color:#f0dba8;text-shadow:0 3px 0 #000,0 0 30px rgba(200,150,60,.4)}
+#bannerS{font-size:13px;color:#bfae88;margin-top:12px;letter-spacing:2px;max-width:760px;line-height:1.9}
+#fadeOv{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .8s;z-index:24}
+
+/* ---------- screens ---------- */
+.screen{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,rgba(20,16,11,.92),rgba(4,3,2,.97));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:30;text-align:center;padding:26px}
+.hidden{display:none!important}
+h1.big{font-size:58px;letter-spacing:18px;color:#f0dba8;text-shadow:0 4px 0 #000,0 0 42px rgba(190,140,50,.35);font-weight:400}
+.slog{color:#bfae88;letter-spacing:6px;margin:14px 0 6px;font-size:14px}
+.sub{color:#8e8268;font-size:12.5px;letter-spacing:2px}
+.eras{display:flex;gap:8px;margin:22px 0 6px;flex-wrap:wrap;justify-content:center;max-width:1000px}
+.eraChip{border:1px solid #4a3c24;background:rgba(16,13,8,.7);padding:7px 11px;min-width:140px;text-align:left}
+.eraChip .y{font-size:11px;color:#8a7a58;letter-spacing:1px}
+.eraChip .n{font-size:13.5px;color:#d9bf82;letter-spacing:1px;margin-top:2px}
+.eraChip .d{font-size:10.5px;color:#7e7159;margin-top:2px}
+.ctrl{display:grid;grid-template-columns:auto auto;gap:5px 26px;font-size:12.5px;color:#a2947a;text-align:left;margin:20px 0 4px}
+.ctrl b{color:#d9bf82;font-weight:400}
+.warn{color:#c0705a;font-size:12px;letter-spacing:1px;margin-top:14px;line-height:1.8;max-width:760px}
+.btn{pointer-events:auto;background:linear-gradient(180deg,#2e2416,#1c160d);color:#f0dba8;border:1px solid #8a6a3a;
+  box-shadow:0 0 0 1px #000,inset 0 0 18px rgba(0,0,0,.6);padding:11px 38px;font-size:15px;letter-spacing:7px;
+  cursor:pointer;font-family:inherit;margin-top:20px;transition:background .2s,transform .1s}
+.btn:hover{background:linear-gradient(180deg,#3d3020,#241b10)}
+.btn:active{transform:translateY(1px)}
+.note{margin-top:18px;font-size:11px;color:#6f6349;letter-spacing:.5px;max-width:820px;line-height:1.8}
+
+/* ---------- observe ---------- */
+#observe{position:fixed;inset:0;z-index:40;display:none;background:linear-gradient(180deg,rgba(4,3,2,.55),rgba(4,3,2,.94) 42%,rgba(4,3,2,.96));
+  align-items:center;justify-content:center;padding:30px}
+#observe:before,#observe:after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;opacity:.88}
+#observe:before{top:0}#observe:after{bottom:0}
+#obsBox{max-width:820px;width:100%;border:1px solid #6a5634;background:rgba(14,11,7,.92);
+  box-shadow:0 0 0 1px #000,0 0 60px rgba(0,0,0,.9);padding:26px 34px 22px;position:relative;z-index:1;text-align:left}
+#obsYear{font-size:12px;color:#9c8a62;letter-spacing:4px}
+#obsTitle{font-size:30px;color:#f0dba8;letter-spacing:6px;margin:6px 0 4px}
+#obsRole{font-size:11px;color:#8a7a58;letter-spacing:2px;border-bottom:1px solid #4a3c24;padding-bottom:10px}
+#obsPov{font-size:15.5px;line-height:2.05;color:#ded2b8;margin:16px 0 4px;letter-spacing:.5px;min-height:88px}
+#obsPov .cur{color:#ffd98a}
+#obsFact{font-size:12px;line-height:1.95;color:#a2947a;margin-top:14px;padding-left:12px;border-left:2px solid #7a5c28}
+#obsFact b{color:#d9bf82;font-weight:400;letter-spacing:1px}
+#obsDispute{margin-top:10px;padding:8px 12px;border-left:2px solid #6a4a2a;background:rgba(30,22,14,.5);display:none}
+#obsDispute>b{color:#d9bf82;font-weight:400;letter-spacing:1px;font-size:12px}
+#obsDispute .disRow{margin-top:6px}
+#obsDispute .disRow em{display:block;font-style:normal;font-size:11px;color:#8a7a5e;letter-spacing:.06em}
+#obsDispute .disRow p{margin:2px 0 0;font-size:12px;line-height:1.8;color:#b8a888}
+#obsReward{margin-top:16px;font-size:12.5px;color:#b6d488;letter-spacing:1px}
+#obsHint{margin-top:8px;font-size:11px;color:#7e7159;letter-spacing:1px}
+#obsHint b{color:#d9bf82;font-weight:400}
+
+/* ---------- mutation modal ---------- */
+#mut{position:fixed;inset:0;z-index:42;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:rgba(4,3,2,.9);padding:24px}
+#mutTitle{font-size:26px;color:#f0dba8;letter-spacing:8px}
+#mutSub{font-size:12px;color:#a2947a;margin-top:8px;letter-spacing:2px}
+#mutCards{display:flex;gap:16px;margin-top:24px;flex-wrap:wrap;justify-content:center}
+.mutCard{width:230px;border:1px solid #5a4a30;background:linear-gradient(180deg,rgba(28,22,14,.96),rgba(14,11,7,.96));
+  padding:16px 14px;cursor:pointer;transition:.18s;position:relative;text-align:center}
+.mutCard:hover{border-color:#b08a44;transform:translateY(-5px);box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 24px rgba(170,120,40,.18)}
+.mutCard .ico{font-size:30px;line-height:1;margin-bottom:8px}
+.mutCard .nm{font-size:16px;color:#f0dba8;letter-spacing:3px}
+.mutCard .ds{font-size:11.5px;color:#a2947a;line-height:1.8;margin-top:8px;min-height:62px}
+.mutCard .num{position:absolute;left:8px;top:6px;font-size:10px;color:#7e6a45}
+.mutCard .tag{font-size:10px;color:#7e7159;letter-spacing:1px;margin-top:6px}
+#mutHint{margin-top:20px;font-size:11px;color:#7e7159;letter-spacing:2px}
+
+/* ---------- codex ---------- */
+#codex{position:fixed;inset:0;z-index:38;display:none;align-items:center;justify-content:center;
+  background:rgba(4,3,2,.88);padding:22px}
+#codexBox{width:min(1000px,96vw);height:min(680px,92vh);border:1px solid #6a5634;background:rgba(13,10,7,.97);
+  box-shadow:0 0 0 1px #000,0 0 70px rgba(0,0,0,.9);display:flex;flex-direction:column}
+#codexHead{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid #4a3c24;flex-wrap:wrap}
+.tab{font-size:13px;color:#9c8a62;letter-spacing:2px;padding:6px 13px;border:1px solid transparent;cursor:pointer}
+.tab:hover{color:#d9bf82}
+.tab.on{color:#f0dba8;border-color:#6a5634;background:rgba(48,36,20,.6)}
+#codexClose{margin-left:auto;font-size:12px;color:#8a7a58;cursor:pointer;letter-spacing:1px;padding:6px 10px;border:1px solid #4a3c24}
+#codexClose:hover{color:#d9bf82}
+#codexBody{flex:1;overflow-y:auto;padding:14px 18px;font-size:12.5px;line-height:1.85;text-align:left}
+#codexBody h3{color:#d9bf82;font-size:14px;letter-spacing:2px;margin:14px 0 8px;font-weight:400;border-bottom:1px solid #3a2e1e;padding-bottom:5px}
+#codexBody h3:first-child{margin-top:0}
+.evtRow{border:1px solid #3f3220;background:rgba(22,17,11,.6);padding:9px 12px;margin-bottom:8px}
+.evtRow .eh{display:flex;justify-content:space-between;gap:10px;color:#e8d8a8;font-size:13px;letter-spacing:1px}
+.evtRow .eh em{font-style:normal;color:#8a7a58;font-size:11px}
+.evtRow .ep{color:#b4a686;font-size:12px;margin-top:5px;line-height:1.85}
+.evtRow .ef{color:#8a7c60;font-size:11px;margin-top:5px;line-height:1.75;padding-left:8px;border-left:2px solid #6a5024}
+.evtRow.lock .eh{color:#6f6350}.evtRow.lock .ep,.evtRow.lock .ef{color:#5c5344}
+.echoLine{margin-top:5px;font-size:11px;color:#b98a62;letter-spacing:.5px;line-height:1.65}
+.echoLine b{color:#d8a878;font-weight:400}
+.feedItem.echo{border-left-color:#8a5a32;color:#c09472}
+.feedItem.echo b{color:#d8b08a}
+.toast.echo{color:#e0b080;border-color:#7a5230;background:rgba(30,20,10,.94)}
+.ledgerGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 4px}
+.ledgerCell{border:1px solid #4a3c24;background:rgba(26,20,12,.7);padding:9px 10px}
+.ledgerCell .k{font-size:11px;color:#8a7c60;letter-spacing:1px}
+.ledgerCell .v{font-size:20px;color:#e8d8a8;line-height:1.4}
+.ledgerCell .u{font-size:10px;color:#7e7159}
+.echoRow{border-left:2px solid #8a5a32;padding:4px 10px;margin:6px 0;color:#c0a078;font-size:12px;line-height:1.8}
+.echoRow em{font-style:normal;color:#8a7a58;margin-right:6px}
+.geneRow{display:flex;justify-content:space-between;color:#a2947a;line-height:2;border-bottom:1px dotted #2e2518}
+.geneRow b{color:#d9bf82;font-weight:400}
+.mutChip{display:inline-flex;align-items:center;gap:5px;border:1px solid #5a4a30;padding:4px 9px;margin:0 6px 6px 0;
+  background:rgba(28,22,14,.7);font-size:12px;color:#d9bf82;letter-spacing:1px}
+.achRow{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dotted #2e2518;padding:5px 0;color:#8a7c60}
+.achRow.ok{color:#cbb98f}.achRow.ok b{color:#f0dba8}.achRow b{font-weight:400;color:#d9bf82}
+.hoardRow{display:inline-block;border:1px solid #4a3c24;padding:4px 8px;margin:0 6px 6px 0;font-size:12px;color:#d9bf82}
+.hoardRow.lock{color:#5c5344;border-color:#332a1c}
+.timeline{display:flex;gap:0;margin:6px 0 14px}
+.timeline div{flex:1;text-align:center;font-size:10.5px;color:#8a7c60;border-top:2px solid #3f3220;padding-top:5px}
+.timeline div.on{color:#f0dba8;border-top-color:#b08a44}
+
+/* ---------- misc screens ---------- */
+#pause .box2,#inherit .box2{max-width:640px}
+h2.mid{font-size:34px;letter-spacing:10px;color:#f0dba8;text-shadow:0 3px 0 #000;margin-bottom:12px;font-weight:400}
+.desc{color:#a2947a;font-size:13px;line-height:2.05;max-width:720px;letter-spacing:.5px}
+.desc b{color:#d9bf82;font-weight:400}
+#interlude .desc{max-width:800px}
+#intFacts{margin-top:16px;text-align:left;max-width:760px;font-size:12px;color:#9c8f76;line-height:1.95}
+#intFacts div{padding-left:10px;border-left:2px solid #6a5024;margin-bottom:9px}
+#intFacts b{color:#d9bf82;font-weight:400}
+#overBody{max-height:46vh;overflow-y:auto}
+#judgePanel{margin:18px auto 0;max-width:640px;padding:14px 18px;border:1px solid #5a4a2a;
+  background:rgba(22,17,12,.85);text-align:left;display:none}
+#judgePanel .jpTitle{font-size:12px;letter-spacing:.24em;color:#d9bf82;margin-bottom:8px}
+#judgePanel .jpText{font-size:13px;line-height:2;color:#cfc2a8}
+#judgePanel .jpScores{margin-top:10px;font-size:11px;letter-spacing:.12em;color:#9c8f76}
+#fpVignette{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;z-index:4;
+  background:radial-gradient(ellipse at 50% 46%,rgba(0,0,0,0) 34%,rgba(0,0,0,.42) 74%,rgba(0,0,0,.72) 100%)}
+#fpVignette.on{opacity:1}
+</style>
+<style>
+#board{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:560px;max-height:82vh;overflow:auto;
+  display:none;z-index:30;background:rgba(12,9,6,.96);border:1px solid #5a4a30;padding:18px 20px;
+  font:13.5px/1.75 "Songti SC",serif;color:#ded4c1;box-shadow:0 0 40px rgba(0,0,0,.8)}
+#board h3{font-size:14px;color:#dcbf80;letter-spacing:.12em;margin:10px 0 6px;font-weight:500}
+#board .echoRow{border-left:2px solid #4a3a26;padding:4px 0 4px 10px;margin:4px 0}
+#board .echoRow em{display:block;font-style:normal;color:#cbb27c;font-size:12px;letter-spacing:.08em}
+#board .statSmall{color:#9c8f77;font-size:12px;margin-top:10px}
+</style>
+</head>
+<body>
+<div id="fpVignette"></div>
+<script>
+window.__errs = [];
+window.addEventListener('error', function (e) { window.__errs.push((e.message || '') + ' @ ' + (e.filename || '').split('/').pop() + ':' + e.lineno); });
+window.addEventListener('unhandledrejection', function (e) { window.__errs.push('REJ ' + (e.reason && e.reason.message || e.reason)); });
+</script>
+<div id="hud">
+  <div id="hudTL" class="panel">
+    <div id="eraTag">—</div>
+    <div id="eraSub">—</div>
+    <div class="hr"></div>
+    <div class="row"><span id="yearTag">—</span><span id="phaseTag">—</span></div>
+    <div id="ageWrap" style="display:flex;align-items:center;gap:7px;margin:3px 0 4px">
+      <div style="flex:1;height:3px;background:rgba(120,96,58,.30)"><div id="ageFill" style="height:3px;width:0%;background:#d9bf82"></div></div>
+      <span id="ageTag" style="font-size:10.5px;color:#9c8f77;white-space:nowrap">毛色油亮 · 脚步轻</span>
+    </div>
+    <div class="row"><span>第 <b id="genTag">1</b> 代 · <b id="nameTag">—</b></span><span>种群 <b id="popTag">1</b></span></div>
+    <div class="row"><span>存粮 <b id="storeTag">0</b></span><span>口中 <b id="carryTag">0</b></span><span>记忆 <b id="memTag">0</b></span></div>
+    <div class="hr"></div>
+    <div id="objTag">—</div>
+    <div id="echoTag" class="echoLine"></div>
+  </div>
+  <div id="hudBL" class="panel">
+    <div class="bar"><span class="lab">生命</span><div class="tr"><i id="hpF"></i></div><span class="num" id="hpV">100</span></div>
+    <div class="bar"><span class="lab">饥饿</span><div class="tr"><i id="hungerF"></i></div><span class="num" id="hungerV">100</span></div>
+    <div class="bar"><span class="lab">水分</span><div class="tr"><i id="thirstF"></i></div><span class="num" id="thirstV">100</span></div>
+    <div class="bar"><span class="lab">体力</span><div class="tr"><i id="stamF"></i></div><span class="num" id="stamV">100</span></div>
+    <div class="bar"><span class="lab">病菌</span><div class="tr"><i id="disF"></i></div><span class="num" id="disV">0</span></div>
+    <div class="bar"><span class="lab">气味</span><div class="tr"><i id="scentF"></i></div><span class="num" id="scentV">0</span></div>
+  </div>
+  <div id="hudBR" class="panel">
+    <div><b>WASD</b> 移动 · <b>拖拽</b> 视角 · <b>滚轮</b> 缩放</div>
+    <div><b>E</b> 觅食/饮水 · <b>F</b> 进食 · <b>B</b> 筑巢</div>
+    <div><b>Q</b> 观察历史 · <b>R</b> 丢食引敌 · <b>H</b> 藏匿</div>
+    <div><b>M</b> 走完这一章 · <b>G</b> 案板 · <b>C</b> 唤伙伴 · <b>Tab</b> 史册 · <b>Esc</b> 暂停</div>
+    <div class="tip" id="tileTip">金色“史”标记 = 正在发生的人类历史，靠近按 Q 以鼠目观之</div>
+  </div>
+</div>
+<div id="miniWrap"><canvas id="mini" width="138" height="138"></canvas><div id="miniLabel">巷 图</div></div>
+<div id="feed"><div id="feedHead">人类史 · 鼠目所见<span id="feedCount"></span></div><div id="feedList"></div></div>
+<div id="eventTag">史<small>—</small></div>
+<div id="prompt"></div>
+<div id="chanWrap"><div id="chanFill"></div></div>
+<div id="combo"></div>
+<div id="toasts"></div>
+<div id="floaters"></div>
+<div id="vignette"></div>
+<div id="banner"><div id="bannerT"></div><div id="bannerS"></div></div>
+<div id="fadeOv"></div>
+
+<div id="observe">
+  <div id="obsBox">
+    <div id="obsYear">—</div>
+    <div id="obsTitle">—</div>
+    <div id="obsRole">鼠目观史</div>
+    <div id="obsPov"></div>
+    <div id="obsFact"></div>
+    <div id="obsReward"></div>
+    <div id="obsHint">按 <b>空格</b> 或 <b>Q</b> 继续 —— 历史仍在向前</div>
+  </div>
+</div>
+
+<div id="mut">
+  <div id="mutTitle">血脉突变</div>
+  <div id="mutSub">环境压力催生了新的变异 —— 择其一，写入这一代的骨血</div>
+  <div id="mutCards"></div>
+  <div id="mutHint">按 1 / 2 / 3 或点击卡牌选择 · 突变会遗传给后代</div>
+</div>
+
+<div id="codex">
+  <div id="codexBox">
+    <div id="codexHead">
+      <div class="tab on" data-tab="hist">鼠目观史</div>
+      <div class="tab" data-tab="ledger">鼠账</div>
+      <div class="tab" data-tab="gene">血脉基因</div>
+      <div class="tab" data-tab="kin">族群谱系</div>
+      <div class="tab" data-tab="hoard">亮物收藏</div>
+      <div class="tab" data-tab="ach">行迹成就</div>
+      <div id="codexClose">关闭 Tab</div>
+    </div>
+    <div id="codexBody"></div>
+  </div>
+</div>
+
+<div id="pause" class="screen hidden">
+  <h2 class="mid">暂 停</h2>
+  <div class="desc">时间停住了。可人类的史书还在往前翻页。</div>
+  <button class="btn" id="resumeBtn">继 续 生 存</button>
+  <button class="btn" id="restartBtn" style="margin-top:10px;font-size:13px;padding:8px 26px">重新开始这一章</button>
+</div>
+
+<div id="inherit" class="screen hidden">
+  <h2 class="mid">血 脉 延 续</h2>
+  <div class="desc" id="inhSub">—</div>
+  <button class="btn" id="inhBtn">以子代继续</button>
+</div>
+
+<div id="interlude" class="screen hidden">
+  <div style="font-size:11px;color:#8a7a58;letter-spacing:4px" id="intYear">—</div>
+  <h2 class="mid" id="intTitle">—</h2>
+  <div class="desc" id="intBody">—</div>
+  <div id="intFacts"></div>
+  <button class="btn" id="intBtn">看这一章的结尾</button>
+</div>
+
+<div id="board"></div>
+<div id="gameover" class="screen hidden">
+  <h2 class="mid" id="overT">血脉断绝 · 历史断层</h2>
+  <div class="desc" id="overBody">—</div>
+  <button class="btn" id="overBtn">重新开始这一章</button>
+</div>
+
+<div id="title" class="screen">
+  <h1 class="big">陋 巷 纪 年</h1>
+  <div class="slog">人类写史书，老鼠活史书的缝隙里。</div>
+  <div class="sub">鼠 目 观 史 · 一 章 · 一 六 四 〇</div>
+  <div class="eras" id="eraChips"></div>
+  <div class="desc" style="margin-top:14px">
+    你是一只老鼠。你改变不了任何一行史书 —— 你甚至<strong>不明白</strong>发生了什么：<br>
+    巷口忽然空了、门被木条钉死、有人用布蒙住脸、车辙里有血、夜里有哭声。<br>
+    <span style="color:#7e7159">这一章只问一件事：这场病是从哪来的。<b style="color:#d9bf82">没有人能证明。</b><br>你只闻到、听到、饿了、跑了。人后来给这一年起了名字；<br>
+    而你的记忆里，只有粮、水、洞、和那些再也叫不出声的邻居。</span>
+  </div>
+  <div class="ctrl">
+    <span><b>WASD</b> 移动</span><span><b>鼠标拖动</b> 旋转视角 · <b>滚轮</b> 缩放 · <b>V</b> 第一视角</span>
+    <span><b>E</b> 觅食 / 饮水 / 啃咬</span><span><b>F</b> 进食嘴里的粮</span>
+    <span><b>B</b> 筑巢 / 升级</span><span><b>Q</b> 观察历史事件</span>
+    <span><b>R</b> 丢食引开天敌</span><span><b>H</b> 藏匿 · <b>C</b> 呼唤伙伴</span>
+    <span><b>G</b> 案板</span><span><b>M</b> 走完这一章</span><span><b>Tab</b> 史册 · <b>Esc</b> 暂停</span>
+  </div>
+  <div class="warn">生存已调轻：饥渴放缓 · 巢中可疗伤 · 死亡由子代接续 · 观察历史还能获得突变与记忆</div>
+  <button class="btn" id="startBtn">开 始 这 一 章</button>
+  <div class="note">
+    这一章依据《明史·五行志》《明通鉴》《中国抗疫简史》与曹树基相关研究；
+    游戏里只给老鼠看见的部分，史实与争论放在游戏的「案卷」文档里，不在画面里解释。
+  </div>
+</div>
+
+<script src="js/vendor/three.min.js"></script>
+
+<!-- ===== 引擎与渲染 ===== -->
+<script src="js/core/const.js"></script>
+<script src="js/core/textures.js"></script>
+<script src="js/core/geo-advanced.js"></script>
+<script src="js/core/roof-detail.js"></script>
+<script src="js/core/materials.js"></script>
+<script src="js/core/terrain.js"></script>
+<script src="js/core/prop-emit.js"></script>
+<script src="js/core/build-props.js"></script>
+<script src="js/core/tile-props.js"></script>
+<script src="js/core/scene-props.js"></script>
+<script src="js/core/house-meshes.js"></script>
+<script src="js/core/prop-lib.js"></script>
+<script src="js/core/ghosts.js"></script>
+<script src="js/core/fire-sprites.js"></script>
+<script src="js/core/fire-system.js"></script>
+<script src="js/core/fire-tiles.js"></script>
+<script src="js/core/particles.js"></script>
+<script src="js/core/audio.js"></script>
+
+<!-- ===== 建模 ===== -->
+<script src="js/models/geom.js"></script>
+<script src="js/models/rat.js"></script>
+<script src="js/models/cat.js"></script>
+<script src="js/models/human.js"></script>
+<script src="js/lib/gltfloader.js"></script>
+<script src="js/models/head-asset.js"></script>
+<script src="js/models/real-head.js"></script>
+<script src="js/models/skinned-human.js"></script>
+<script src="js/models/machines.js"></script>
+<script src="js/models/animate.js"></script>
+
+<!-- ===== 数据：纪元 / 史事 / 突变 / 成就 / 亮物 / 趣事 ===== -->
+<script src="js/data/eras.js"></script>
+<script src="js/data/era-3-ming.js"></script>
+<script src="js/data/fragments.js"></script>
+<script src="js/data/rat-views.js"></script>
+<script src="js/data/neighbors.js"></script>
+<script src="js/data/stowaway.js"></script>
+<script src="js/data/outcasts.js"></script>
+<script src="js/data/highborn.js"></script>
+<script src="js/data/mutations.js"></script>
+<script src="js/data/achievements.js"></script>
+<script src="js/data/hoard.js"></script>
+<script src="js/data/flavors.js"></script>
+
+<!-- ===== 界面 ===== -->
+<script src="js/ui/core.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/ui/map.js"></script>
+<script src="js/ui/observe.js"></script>
+<script src="js/ui/mutation.js"></script>
+<script src="js/ui/codex.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/ui/labels.js"></script>
+<script src="js/ui/nameplates.js"></script>
+
+<!-- ===== 玩法 ===== -->
+<script src="js/game/state.js"></script>
+<script src="js/game/nav.js"></script>
+<script src="js/game/world-gen.js"></script>
+<script src="js/game/era-builders.js"></script>
+<script src="js/game/era-world.js"></script>
+<script src="js/game/entities.js"></script>
+<script src="js/game/lifespan.js"></script>
+<script src="js/game/player.js"></script>
+<script src="js/game/player-actions.js"></script>
+<script src="js/game/nest.js"></script>
+<script src="js/game/history.js"></script>
+<script src="js/game/fx.js"></script>
+<script src="js/game/mutations.js"></script>
+<script src="js/game/impact.js"></script>
+<script src="js/game/flora.js"></script>
+<script src="js/game/progress.js"></script>
+<script src="js/game/player-update.js"></script>
+<script src="js/game/ai.js"></script>
+<script src="js/game/npc-ai.js"></script>
+<script src="js/game/reactions.js"></script>
+<script src="js/game/special-npcs.js"></script>
+<script src="js/game/ambient.js"></script>
+<script src="js/game/migrate.js"></script>
+<script src="js/game/death.js"></script>
+<script src="js/game/judge.js"></script>
+<script src="js/game/save.js"></script>
+<script src="js/game/objective.js"></script>
+<script src="js/game/collect.js"></script>
+<script src="js/game/reconstruct.js"></script>
+<script src="js/game/first-person.js"></script>
+<script src="js/game/era-rules.js"></script>
+<script src="js/game/companion.js"></script>
+<script src="js/game/perf.js"></script>
+<script src="js/game/loop.js"></script>
+<script src="js/game/input.js"></script>
+<script src="js/game/main.js"></script>
+</body>
+</html>

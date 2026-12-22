@@ -1,0 +1,10 @@
+{
+  "name": "evolution-era",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "演化纪元 - 从细胞到族群的分阶段进化游戏",
+  "dependencies": {
+    "three": "^0.160.0"
+  }
+}

@@ -1,0 +1,126 @@
+% ============================================================================
+% DHG508 Final Design Paper & Post-Mortem
+% Louxiang Chronicles — compiled with XeLaTeX + biber (biblatex-chicago)
+% ============================================================================
+
+\documentclass[12pt,a4paper]{article}
+
+\usepackage{fontspec}
+\newcommand{\MainLatinFont}{Times New Roman}
+\newcommand{\FallbackLatinFont}{TeX Gyre Termes}
+\newcommand{\MainCJKFont}{Noto Serif CJK SC}
+\newcommand{\FallbackCJKFont}{FandolSong-Regular.otf}
+
+\IfFontExistsTF{\MainLatinFont}
+  {\setmainfont{\MainLatinFont}}
+  {\setmainfont{\FallbackLatinFont}}
+
+\usepackage{xeCJK}
+\IfFontExistsTF{\MainCJKFont}
+  {\setCJKmainfont{\MainCJKFont}}
+  {\IfFontExistsTF{Songti SC}
+    {\setCJKmainfont{Songti SC}}
+    {\IfFontExistsTF{SimSun}
+      {\setCJKmainfont{SimSun}}
+      {\setCJKmainfont{\FallbackCJKFont}}}}
+
+\usepackage[a4paper, margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{csquotes}
+
+\usepackage[notes, backend=biber, autolang=other, isbn=false]{biblatex-chicago}
+\addbibresource{references.bib}
+
+\renewcommand{\footnotesize}{\fontsize{10}{12}\selectfont}
+\usepackage[hidelinks]{hyperref}
+
+\title{\textbf{Louxiang Chronicles: A Rat's Chapter in 1640}\\[0.3em]
+\large Design Rationale, Evidence Boundaries, and Post-Mortem}
+\author{Wenqian Song\\Lingnan University $\cdot$ DHG508 Critical Digital History\\
+\small Live URL: \url{https://louxiang.louxiang.workers.dev} $\cdot$ Repo: \url{https://github.com/songwenqian148-prog/dhg508-workspace}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+\emph{Louxiang Chronicles} asks what a witness who cannot understand history can still carry out of it. The player is a rat in Beijing during the great plague of 1640: it forages, ages, and dies within two years, and it collects twelve fragments of evidence. Four incompatible explanations of the epidemic can be assembled; the game never says which one is true. This paper sets out the historical question, the sources and three scholarly conversations behind the design, the architecture and its epistemic boundaries, the evidence table, the verification and playtesting record, and a post-mortem of what failed and what remains limited.
+\end{abstract}
+
+\onehalfspacing
+
+\section{Historical Question and Medium}
+
+In 1640 Beijing was in the middle of an epidemic that the \emph{Ming shi} dates only as ``a great plague in the capital, from the second month to the ninth month''.\autocite[28]{mingshi1974} Luo Yangxing's memorial adds that the dead lay in heaps and nine houses out of ten stood empty, but it gives no total.\autocite[28]{mingshi1974} Later estimates of north China's mortality are inferences from regional data.\autocite{cao1997plague} In other words the sources say a great deal about what the plague was like and very little that is countable, verifiable, or agreed upon.
+
+The question I wanted players to feel is therefore not ``what happened?'' but ``how could anyone know?'' \emph{Louxiang Chronicles} answers by choosing the least qualified witness imaginable: a rat. It cannot read, does not know what a dynasty is, cannot tell a plague from a punishment, and lives only about two years. What it can do is pick things up and carry them to its nest. The player then receives exactly what the rat carried---a prescription, a nailed plank, a dead rat, a cloth over a well, an altered grain ledger, a foreign letter, paper money, an official notice, a letter about a coffin, a bell, an incense bowl, a bowl of ash---and nothing that the rat did not.
+
+A film or an essay could \emph{tell} a viewer that historical records disagree. Only an interactive medium can make the player perform the limit: the rat's sensorium is our interface, its ignorance is our method, and the evidence board is the only place where meaning is assembled---by the player, after the rat is gone. The choice of medium is thus itself an argument about the epistemology of the archive.
+
+\section{Sources and Scholarly Conversation}
+
+The primary sources are the plague entries in the \emph{Ming shi} (juan 28, \emph{Wuxing zhi}), Luo Yangxing's memorial as quoted there, and the \emph{Wenyi lun} of Wu Youxing (1642), which frames epidemic disease as a ``miasma'' entering through the mouth and nose rather than as a punishment.\autocite{wu1642wenyi} None of these is a neutral record. The \emph{Ming shi} was compiled under the Qing; the memorial is an administrative summary; Wu writes as a physician with a theory to defend. I use them as the game's documentary layer, and I deliberately do not adopt the widely circulated ``more than two hundred thousand'' figure, for which I could find no contemporary wording. The project's claims file accordingly tags every element as \emph{ju} (documented), \emph{tuiduan} (inferred), or \emph{she} (invented).
+
+Three scholarly conversations shape the design. First, Herre de Bondt and Rivke Jaffe argue that urban modernity was made through the relations among people, infrastructure, and rats: sewers moved filth out of sight and moved rats into the underground, so that public health becomes a politics of visibility and invisibility.\autocite[65--71]{deBondt2022} The game takes that argument literally: the rat is the creature moved out of sight, and the player's only tool is to bring a few things back into view. The evidence board is therefore a counter-infrastructure of visibility.
+
+Second, Amanda Rees shows how historians of science have struggled with animal agency, not least the ``collective intractability of vermin species''.\autocite[127--149]{rees2017} I do not claim that my rat is an agent with intentions. Instead the design turns Rees's problem into a mechanic: the rat is useful precisely because it is uninterested, indiscriminate, and cannot testify. Its collection is reliable only as matter---location, smell, shape---not as testimony.
+
+Third, Alexander Vandewalle and colleagues show that the perceived realism of historical games is a multi-dimensional construct (character involvement, perceived spatial presence, social realism, freedom of choice, and simulation realism), and that most dimensions predict enjoyment.\autocite[643--663]{vandewalle2023animus} \emph{Louxiang Chronicles} deliberately sacrifices spatial and social realism---a low-poly three.js city with procedural textures---and bets on simulation realism and character involvement: the rat's bodily limits (hunger, sight cone, a two-year lifespan) are the most ``real'' part of the simulation.
+
+Against these three, the design makes a modest contribution: it proposes the \emph{ignorant witness} as a form for digital history. Rather than simulating the past as a world to be mastered, it simulates the conditions under which evidence survives---and the price of interpretation.
+
+\section{Architecture and Boundaries}
+
+The build separates data, rules, AI, and interface. \textbf{Data.} Events and their source notes live in \texttt{js/data/era-3-ming.js}. Twelve fragments, four hypotheses, and their source requirements live in \texttt{js/data/fragments.js}. \texttt{week-10/data/claims.json} records every element's evidentiary tier.
+
+\textbf{Rules.} Vanilla JavaScript modules under \texttt{js/game/} implement survival (hunger, thirst, stamina, disease, nest, pups, lineage), the rat's lifespan (six in-game days per year; twelve days for a full life of about two years; three age stages with speed and hunger penalties), perception (a $\approx$108-degree vision cone, hearing a rat that carries food, reduced night vision, complete invisibility while hiding), and human reactions. Each human gets a personal reaction profile; humans also chase cats and hold small conversations; four special NPCs (coffin maker, city guard, corpse collector, missionary) conclude with a historical line only after the rat has witnessed the matching event.
+
+\textbf{AI.} A Cloudflare Worker proxies four DeepSeek endpoints and keeps the key out of the browser: \texttt{/api/npc} writes two period-appropriate lines from a context packet (role, year, day/night, season, recent events, whether the rat is carrying food or hurt); \texttt{/api/reconstruct} writes a fictional reconstruction from the fragments collected; \texttt{/api/judge} writes a verdict on the rat's life; \texttt{/api/speculate} returns a structured inference (evidence used, assumptions, certainty, contradictions). Every one has a local fallback; the AI changes \emph{what is said}, not \emph{what happens}.
+
+\textbf{Interface and deployment.} three.js r160 renders a procedurally generated city; the HUD and evidence board are plain DOM. A single self-contained HTML file (about 1.8 MB) is served by Cloudflare; the same Worker routes API calls. The boundaries are explicit: one chapter only (1640), four events, a hard cutoff against modern vocabulary in generated dialogue, and a rule that the game never confirms which hypothesis is true.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{schematic.png}
+  \caption{Louxiang Chronicles: data, rules, AI layer, interface, and feedback loops.}
+  \label{fig:schematic}
+\end{figure}
+
+\section{Evidence Table}
+
+Table~\ref{tab:evidence} is generated from \texttt{evidence.csv} by \texttt{make\_evidence\_table.py}; I edit the CSV, never the typeset rows.
+
+\begin{table}[htbp]
+  \centering
+  \footnotesize
+  \singlespacing
+  \renewcommand{\arraystretch}{1.25}
+  \input{evidence-table.tex}
+  \caption{Claims and design elements with locators, evidence tiers
+  (\emph{ju} documented, \emph{tuiduan} inferred, \emph{she} invented), and limits.}
+  \label{tab:evidence}
+\end{table}
+
+\section{Verification and Playtesting}
+
+The build is checked in three layers. A static boot test opens the game in headless Chrome and fails on any console error or page exception. Unit tests (Vitest, 17 files, 83 tests) verify the historical guardrails and the rules: every loaded event and era has a claims entry; provenance strings name a source; the lifespan constants and stage thresholds hold; a test asserts that the cat's blink animation multiplies a stored base scale rather than setting it to one (the bug that had turned its eyes into blades); others assert that a vision cone and a post-chase alert state exist, that the twelve fragments map onto four hypotheses, and that every generated-text path has a local fallback. Playwright runs four end-to-end checks: the page loads and starts with no console errors, the companion quest marker appears, save and continue works, and the public URL is reachable.
+
+Two classmates played an earlier build on their own machines and reported, informally: severe frame drops; people and cats repeatedly walking into walls; the cat's model looking broken; the two plot NPCs being too easy to miss; and the fragment system being invisible. I turned the actionable ones into permanent checks: shadow updates were throttled to every third frame; a stuck timer plus a BFS reachability check was added to every new waypoint;\footnote{The cat's ``broken model'' was not a modelling fault: the blink animation set the eye's vertical scale absolutely instead of multiplying a stored base scale, enlarging the eyes about twenty-four times. The regression test now asserts the multiplicative form.} plot NPCs received nameplates anchored to the head bone and dots on the minimap; and the evidence board shows the count of fragments found and hypotheses standing. After a later rebuild to a single chapter, the public link was re-checked end to end and the suite still passed (83 Vitest, 4 Playwright, zero console errors).
+
+\section{Post-Mortem}
+
+\begin{enumerate}
+  \item \textbf{What worked.} Tagging every claim as \emph{ju}, \emph{tuiduan} or \emph{she} before writing prose kept the historical and the invented from blurring. Writing tests for the AI boundaries (labels, fallbacks, prompt constraints) proved more useful than testing the model's output. Automating the boot check in headless Chrome caught regressions that a manual look at the page would have missed.
+  \item \textbf{What failed.} We changed direction more than once: six eras became one chapter; a planned second chapter, an alternative plot built on the Zhao orphan story, and two engine migrations (Unity/Tuanjie and Unreal) were started and abandoned. Each change cost days. The cat's eyes bug, the nameplates appearing off-screen because they were fixed in world height rather than anchored to the head bone, and the single-chapter rebuild breaking the test suite are recorded in the research journal. The lesson was to freeze scope earlier.
+  \item \textbf{What changed.} From an initial six-era ``rat survival'' plan the project became one chapter with a fragment-evidence board, three possible endings, and an AI layer that speaks only where it cannot do harm: passenger dialogue, speculation, a verdict. The evidence board became a list rather than a drag-and-drop board; life was compressed (six days per year) so that a two-year lifespan is visible inside an 18-minute session.
+  \item \textbf{Limits and AI tools.} The game shows one chapter, four events, and a set of hypotheses designed around the sources rather than exhaustive of them; the board's list form limits combinatorial play; the AI layer is optional and its output remains a labelled speculation. Tools used: DeepSeek Chat via a Cloudflare Worker (npc, reconstruct, judge, speculate); three.js; Vitest and Playwright; an AI coding agent for drafting code, tests and this paper's first draft. All final wording and all judgments about sources are my responsibility.
+\end{enumerate}
+
+\singlespacing
+\printbibliography[title={Bibliography}]
+
+\end{document}

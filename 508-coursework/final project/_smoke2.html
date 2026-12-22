@@ -1,0 +1,122 @@
+﻿<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>PENDING</title></head>
+<body>
+<script>
+const errors = [];
+window.addEventListener('error', (e) => errors.push('ERR ' + e.message));
+window.addEventListener('unhandledrejection', (e) => errors.push('REJ ' + (e.reason && e.reason.message || e.reason)));
+const log = [];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let win = null;
+
+function clearDialog(w) {
+  let guard = 0;
+  try { while (w && w.__evo.interact && w.__evo.interact.active && guard++ < 20) w.__evo.interact.close(); } catch (e) {}
+}
+
+function pump(cur, n, dt) {
+  clearDialog(win);
+  for (let i = 0; i < n; i++) cur.update(dt);
+  cur.render();
+}
+
+async function run() {
+  try {
+    const f = document.createElement('iframe');
+    f.src = '/index.html';
+    f.style.width = '900px';
+    f.style.height = '600px';
+    document.body.appendChild(f);
+    await new Promise((r) => { f.onload = r; });
+    const w = f.contentWindow;
+    win = w;
+    w.addEventListener('error', (e) => errors.push('IFERR ' + e.message));
+    await wait(1500);
+    w.document.getElementById('startBtn').click();
+    await wait(3400);
+    let cur = w.__evo.current;
+    let ib = w.document.getElementById('introBtn'); if (ib) ib.click();
+    await pump(cur, 40, 0.016);
+    log.push('cell=' + cur.constructor.name + ' hp=' + Math.round(cur.player.hp));
+
+    w.__evo.setStage('creature');
+    await wait(4000);
+    cur = w.__evo.current;
+    let ci = w.document.getElementById('introBtn');
+    if (ci && !w.document.getElementById('intro').classList.contains('hidden')) ci.click();
+    await pump(cur, 20, 0.016);
+
+    w.__evo.state.dna = 200;
+    w.__evo.app.openEvolve();
+    await wait(300);
+    for (let i = 0; i < 60; i++) {
+      const o = w.document.querySelector('#evolve .organ.can');
+      if (!o) break;
+      o.click();
+    }
+    w.__evo.screens.closeEvolve();
+    w.__evo.state.parts.wing = 3;
+    w.__evo.state.parts.toxin = 2;
+    w.__evo.state.parts.camou = 2;
+    w.__evo.state.parts.pheromone = 2;
+    cur.refreshStats();
+    log.push('parts=' + JSON.stringify(w.__evo.state.parts));
+    log.push('fly=' + cur.player.stats.fly + ' toxin=' + cur.player.stats.toxin + ' camou=' + cur.player.stats.camou);
+
+    clearDialog(w);
+    w.__evo.app.input.keys['space'] = true;
+    await pump(cur, 60, 0.016);
+    log.push('alt=' + cur.player.alt.toFixed(2));
+    w.__evo.app.input.keys['space'] = false;
+
+    clearDialog(w);
+    cur.player.x = cur.mate.x + 1;
+    cur.player.z = cur.mate.z;
+    for (let i = 0; i < 60 && !cur.nest.eggMesh; i++) {
+      w.__evo.state.dna = 50;
+      cur.mate.courted = false;
+      cur.court();
+      await wait(20);
+    }
+    log.push('eggs=' + w.__evo.state.stats.eggs + ' eggMesh=' + !!cur.nest.eggMesh);
+    if (cur.nest.eggMesh) cur.nest.hatchT = 0.2;
+    await pump(cur, 60, 0.016);
+    log.push('offspring=' + cur.offspring.length + ' hatched=' + w.__evo.state.stats.offspring);
+    log.push('offspring genome=' + JSON.stringify(cur.offspring[0] && cur.offspring[0].genome));
+
+    w.__evo.setStage('tribe');
+    await wait(4000);
+    cur = w.__evo.current;
+    let ti = w.document.getElementById('introBtn');
+    if (ti && !w.document.getElementById('intro').classList.contains('hidden')) ti.click();
+    await pump(cur, 20, 0.016);
+    clearDialog(w);
+    log.push('tribe=' + cur.constructor.name + ' popCap=' + cur.popCap() + ' members=' + cur.members.length);
+    cur.food = 80;
+    cur.buildStructure('campfire');
+    cur.buildStructure('hut');
+    cur.buildStructure('hut');
+    cur.buildStructure('wall');
+    cur.buildStructure('totem');
+    cur.buildStructure('garden');
+    clearDialog(w);
+    await pump(cur, 120, 0.016);
+    log.push('structures=' + JSON.stringify(w.__evo.state.structures) + ' popCap2=' + cur.popCap());
+    w.__evo.app.openBuild();
+    await wait(300);
+    const bo = w.document.querySelector('#build .organ.can');
+    if (bo) bo.click();
+    w.__evo.screens.closeBuild();
+    log.push('buildPanel ok food=' + cur.food + ' structures=' + JSON.stringify(w.__evo.state.structures));
+    clearDialog(w);
+    await pump(cur, 60, 0.016);
+    log.push('tribe stable scene=' + !!cur.scene);
+  } catch (err) {
+    errors.push('THROW ' + err.message + ' @ ' + (err.stack || '').split('\n')[1]);
+  }
+  document.title = 'RESULT::' + log.join(' ;; ') + ' ;; ERRORS=' + (errors.join(' || ') || 'none');
+}
+window.addEventListener('load', run);
+</script>
+</body></html>

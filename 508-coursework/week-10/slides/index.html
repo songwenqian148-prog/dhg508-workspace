@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陋巷纪年 · 四条反馈回路现场演示</title>
+<style>
+:root{--ink:#050403;--line:#463a28;--text:#e8dfcc;--dim:#a2957c;--gold:#dcbf80;--red:#c8553f;--green:#9ec48a}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#050403;color:var(--text);overflow:hidden;
+  font-family:"Songti SC","STSong","SimSun","Noto Serif SC",serif}
+#deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;padding:34px 52px 46px;display:none;flex-direction:column;gap:12px;
+  background:radial-gradient(ellipse at 50% 0%,#19140e,#060504 72%)}
+.slide.on{display:flex}
+.kicker{font-size:12px;letter-spacing:.34em;color:var(--gold);opacity:.9}
+h1{font-size:40px;font-weight:500;letter-spacing:.1em;color:#f8efdd;line-height:1.22}
+h2{font-size:30px;font-weight:500;letter-spacing:.08em;color:#f4e9d2}
+.sub{font-size:16px;color:var(--dim);letter-spacing:.05em;line-height:1.7}
+.body{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:auto;padding-right:4px}
+.body::-webkit-scrollbar{width:6px}.body::-webkit-scrollbar-thumb{background:#3a3020}
+p{font-size:16.5px;line-height:1.75;color:#ded4c1}
+p.note{font-size:13.5px;color:#9c8f77;border-left:2px solid #3a3020;padding-left:10px;line-height:1.7}
+b{color:#f6e7c4;font-weight:600}
+code{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px;color:#b9d0a8}
+.strip{display:flex;flex-wrap:wrap;gap:7px}
+.strip span{font-size:12px;letter-spacing:.07em;color:#d6c7a5;border:1px solid #4b3d27;padding:3px 9px;background:rgba(20,16,11,.6)}
+.cols{display:grid;gap:12px}
+.cols.c2{grid-template-columns:1fr 1fr}
+.cols.c3{grid-template-columns:repeat(3,1fr)}
+.cols.c4{grid-template-columns:repeat(4,1fr)}
+.card{border:1px solid var(--line);background:rgba(19,15,11,.78);padding:12px 14px}
+.card h3{font-size:15px;color:var(--gold);font-weight:500;letter-spacing:.06em;margin-bottom:6px}
+.card ul{padding-left:16px}
+.card li{font-size:14.6px;line-height:1.72;color:#d8cdb8;margin:2px 0}
+.card p{font-size:14.6px;line-height:1.7}
+.num{font-size:34px;color:var(--gold);letter-spacing:.04em;line-height:1}
+.num small{font-size:13px;color:var(--dim);letter-spacing:.1em;display:block;margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:14.4px}
+th,td{border-bottom:1px solid #2b2318;padding:6px 8px;text-align:left;vertical-align:top;line-height:1.55}
+th{color:var(--gold);font-weight:500;font-size:12.6px;letter-spacing:.1em}
+td b{color:#f0dfb8}
+.term{border:1px solid #2f3a24;background:#0a0d07;padding:12px 14px;font-family:Consolas,monospace;font-size:13.2px;line-height:1.7;color:#b9d0a8}
+.term .cmd{color:#e8dfcc}
+.term .ok{color:#8fbf72}
+.term .dim{color:#6e7a5e}
+.tag{display:inline-block;font-size:11px;letter-spacing:.12em;padding:1px 6px;border:1px solid;margin-right:6px}
+.tag.ju{color:#e6c98a;border-color:#7a6335}
+.tag.tui{color:#9fc4d8;border-color:#3f5a66}
+.tag.she{color:#d3a2a2;border-color:#6a4242}
+.shot{border:1px solid #3a3020;width:100%;display:block;filter:saturate(.95)}
+.cap{font-size:11.6px;color:#8e8168;letter-spacing:.06em;margin-top:4px}
+.svgwrap{border:1px solid var(--line);background:rgba(10,8,6,.6);padding:8px}
+.hud{position:fixed;left:0;right:0;bottom:0;height:34px;display:flex;align-items:center;gap:14px;
+  padding:0 22px;font-size:11.5px;letter-spacing:.14em;color:#7d7159;z-index:9;
+  background:linear-gradient(to top,rgba(6,5,3,.95),rgba(6,5,3,0))}
+.bar{flex:1;height:2px;background:#241d14;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold);width:0;transition:width .25s}
+.dots{display:flex;gap:6px}
+.dots i{width:6px;height:6px;border:1px solid #5a4a30;border-radius:50%;display:block}
+.dots i.on{background:var(--gold);border-color:var(--gold)}
+.hint{position:fixed;right:22px;bottom:44px;font-size:11px;color:#5f5540;letter-spacing:.12em;z-index:9}
+.cover{justify-content:center;align-items:flex-start;gap:18px;
+  background:linear-gradient(90deg,rgba(5,4,3,.94) 0%,rgba(5,4,3,.82) 46%,rgba(5,4,3,.35) 100%),url("../../week-09/generated/roofs.png") center/cover no-repeat}
+.cover h1{font-size:52px}
+.cover .url{font-family:Consolas,monospace;font-size:14px;color:#cbb27c;border:1px solid #4b3d27;padding:6px 10px;display:inline-block}
+.cover .meta{font-size:12.5px;color:#8e8168;letter-spacing:.16em}
+.loopNo{font-size:12px;color:var(--gold);letter-spacing:.2em}
+.big{font-size:22px;color:#f4e9d2;line-height:1.6}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+@media print{
+  html,body{overflow:visible;background:#fff}
+  #deck{position:static}
+  .slide{position:relative;display:flex!important;page-break-after:always;height:100vh}
+  .hud,.hint{display:none}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 1 · 封面 -->
+<section class="slide on cover">
+  <div class="kicker">DAIHUM 508 · WEEK 10 · 现场演示</div>
+  <h1>陋巷纪年<br>四条反馈回路</h1>
+  <div class="sub">一只鼠走完六段中国城市史（960 · 1347 · 1640 · 1910 · 1958 · 2020）<br>
+    构思 → 自动化测试 → 浏览器回路 → 朋友反馈回归</div>
+  <div class="url">https://louxiang.louxiang.workers.dev</div>
+  <div class="meta">6 分钟 ／ 12 页 ／ ← → 翻页</div>
+</section>
+
+<!-- 2 · 回路总览 -->
+<section class="slide">
+  <div class="kicker">LOOP 0 · 总览</div>
+  <h2>四条回路，各自证明一件事</h2>
+  <div class="body">
+    <div class="cols c4">
+      <div class="card">
+        <div class="loopNo">LOOP 1</div>
+        <h3>构思与示意</h3>
+        <p>计划不是一次定死的：<b>10 条问答</b>与<b>三次建模改道</b>都留了退路。</p>
+      </div>
+      <div class="card">
+        <div class="loopNo">LOOP 2</div>
+        <h3>自动化测试</h3>
+        <p><b>54 项</b>：既有游戏逻辑，也有历史边界（据 / 推断 / 设、卷次页码、cutoff）。</p>
+      </div>
+      <div class="card">
+        <div class="loopNo">LOOP 3</div>
+        <h3>浏览器回路</h3>
+        <p><b>4 项</b>：加载、零控制台错误、支线标记、存档续玩、公开链接。</p>
+      </div>
+      <div class="card">
+        <div class="loopNo">LOOP 4</div>
+        <h3>反馈 → 回归</h3>
+        <p>两条真实反馈，两条回归锁；<b>逐字原话</b>仍待补齐。</p>
+      </div>
+    </div>
+    <p class="note">演示顺序就是编号顺序；每页都对应一个可以现场跑的命令或可以打开的文件。</p>
+  </div>
+</section>
+
+<!-- 3 · Loop 1 计划 -->
+<section class="slide">
+  <div class="kicker">LOOP 1 · 构思</div>
+  <h2>目标陈述与 Plan-mode 问答</h2>
+  <div class="body split">
+    <div>
+      <div class="card">
+        <h3>目标（/goal 等价陈述）</h3>
+        <p>用一只鼠的感官走完六段中国城市史；<b>让玩家亲手触碰</b>「鼠的行为如何改变人的历史」，
+          同时不把鼠写成有道德判断的人；史实可核，推断与设计要标出来；最后部署成公开链接。</p>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <h3>三次改道（计划被改掉的地方）</h3>
+        <table>
+          <tr><th>版本</th><th>路线</th><th>为什么改</th></tr>
+          <tr><td>一</td><td>部件拼装</td><td>关节有缝、人脸是贴片</td></tr>
+          <tr><td>二</td><td>骨骼 + 蒙皮</td><td>一次 draw call，关节连续</td></tr>
+          <tr><td>三</td><td>内嵌 GLB</td><td>雕刻级的脸；管线通、资产未定</td></tr>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>被问住的三个问题</h3>
+        <table>
+          <tr><th>问题</th><th>选定</th></tr>
+          <tr><td>视角</td><td>第三人称 + 第一人称（V）</td></tr>
+          <tr><td>鼠有没有道德</td><td>没有；只记录，不奖惩</td></tr>
+          <tr><td>结局</td><td>LLM 判词，而不是作者总结</td></tr>
+        </table>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <h3>现场打开</h3>
+        <p><code>week-10/plan.md</code> · <code>week-10/schematic.md</code></p>
+        <p class="note">Plan 模式的产出不是图，是这些被选定的答案，以及它们后来被改掉的地方。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 · Loop 1 示意图 -->
+<section class="slide">
+  <div class="kicker">LOOP 1 · 示意图</div>
+  <h2>项目结构与四条回路</h2>
+  <div class="body">
+    <div class="svgwrap">
+      <svg viewBox="0 0 1180 520" width="100%" height="auto" role="img" aria-label="项目结构示意图">
+        <defs>
+          <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0,0 L10,5 L0,10 z" fill="#8d7a55"/>
+          </marker>
+          <style>
+            .b{fill:rgba(24,19,13,.92);stroke:#55452c;stroke-width:1.2}
+            .t{fill:#e8dfcc;font-size:15px;font-family:"Songti SC",serif}
+            .s{fill:#a2957c;font-size:12px;font-family:Consolas,monospace}
+            .g{fill:#dcbf80;font-size:12px;letter-spacing:2px}
+            .a{stroke:#8d7a55;stroke-width:1.2;fill:none;marker-end:url(#ar)}
+            .loop{fill:none;stroke:#3f3524;stroke-dasharray:5 5}
+          </style>
+        </defs>
+
+        <!-- 内容层 -->
+        <text x="40" y="46" class="g">内容层（可核）</text>
+        <rect class="b" x="40" y="60" width="250" height="70" rx="3"/>
+        <text x="56" y="90" class="t">史料 / 论文</text>
+        <text x="56" y="112" class="s">东京梦华录 · 明史 · 曹树基 · PMID</text>
+
+        <rect class="b" x="40" y="150" width="250" height="70" rx="3"/>
+        <text x="56" y="180" class="t">claims.json</text>
+        <text x="56" y="202" class="s">24 条：据 / 推断 / 设</text>
+
+        <rect class="b" x="40" y="240" width="250" height="70" rx="3"/>
+        <text x="56" y="270" class="t">游戏文本 era-*.js</text>
+        <text x="56" y="292" class="s">fact / dispute / at</text>
+
+        <!-- 再现层 -->
+        <text x="380" y="46" class="g">再现层（可玩）</text>
+        <rect class="b" x="380" y="60" width="250" height="250" rx="3"/>
+        <text x="398" y="92" class="t">六段城市史</text>
+        <text x="398" y="118" class="s">960 / 1347 / 1640</text>
+        <text x="398" y="140" class="s">1910 / 1958 / 2020</text>
+        <text x="398" y="176" class="t">机制</text>
+        <text x="398" y="200" class="s">六状态 · 鼠账 · 阈值</text>
+        <text x="398" y="222" class="s">每段一个动词</text>
+        <text x="398" y="258" class="t">界面</text>
+        <text x="398" y="282" class="s">双声道 · 史册 · 判词</text>
+
+        <!-- 上线 -->
+        <text x="720" y="46" class="g">交付</text>
+        <rect class="b" x="720" y="60" width="250" height="70" rx="3"/>
+        <text x="738" y="90" class="t">单文件 HTML</text>
+        <text x="738" y="112" class="s">1.8 MB（含内嵌 GLB）</text>
+
+        <rect class="b" x="720" y="150" width="250" height="70" rx="3"/>
+        <text x="738" y="180" class="t">Cloudflare Workers</text>
+        <text x="738" y="202" class="s">louxiang.louxiang.workers.dev</text>
+
+        <rect class="b" x="720" y="240" width="250" height="70" rx="3"/>
+        <text x="738" y="270" class="t">LLM 判词</text>
+        <text x="738" y="292" class="s">活下来 / 牵连 / 见证 / 人情</text>
+
+        <!-- 四条回路 -->
+        <text x="40" y="452" class="g">四条回路 · 各自咬住一段</text>
+        <rect class="loop" x="40" y="360" width="220" height="52" rx="4"/>
+        <text x="52" y="392" class="t">① 构思：plan + 示意</text>
+
+        <rect class="loop" x="280" y="360" width="220" height="52" rx="4"/>
+        <text x="292" y="392" class="t">② 测试：vitest 47 项</text>
+
+        <rect class="loop" x="520" y="360" width="240" height="52" rx="4"/>
+        <text x="532" y="392" class="t">③ 浏览器：Playwright 4 项</text>
+
+        <rect class="loop" x="780" y="360" width="230" height="52" rx="4"/>
+        <text x="792" y="392" class="t">④ 反馈 → 回归锁</text>
+
+        <!-- 箭头 -->
+        <path class="a" d="M290 95 L376 95"/>
+        <path class="a" d="M290 185 L376 185"/>
+        <path class="a" d="M290 275 L376 275"/>
+        <path class="a" d="M630 95 L716 95"/>
+        <path class="a" d="M630 185 L716 185"/>
+        <path class="a" d="M630 275 L716 275"/>
+        <path class="a" d="M160 360 L160 316"/>
+        <path class="a" d="M390 360 L390 316"/>
+        <path class="a" d="M640 360 L640 316"/>
+        <path class="a" d="M895 360 L895 316"/>
+      </svg>
+    </div>
+    <p class="note">内容层 → 再现层 → 交付；四条回路分别咬住其中一段。虚线盒是"证明这件事"的回路。</p>
+  </div>
+</section>
+
+<!-- 架构 1 · 一帧的流水线 -->
+<section class="slide">
+  <div class="kicker">ARCH 1 · 运行链路</div>
+  <h2>一帧里发生了什么</h2>
+  <div class="body">
+    <div class="card" style="padding:14px 16px">
+      <div style="display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;font-size:13.5px;line-height:1.5">
+        <div style="flex:1;min-width:118px;border:1px solid #4b3d27;padding:8px 9px;background:rgba(12,9,6,.6)">
+          <b style="color:#dcbf80">① 输入</b><br><span style="color:#9c8f77">input.js</span><br>WASD · E · Q · V · M
+        </div>
+        <div style="align-self:center;color:#6d5f45">→</div>
+        <div style="flex:1;min-width:118px;border:1px solid #4b3d27;padding:8px 9px;background:rgba(12,9,6,.6)">
+          <b style="color:#dcbf80">② 玩家</b><br><span style="color:#9c8f77">player-update.js</span><br>移动 · 觅食 · 隐匿
+        </div>
+        <div style="align-self:center;color:#6d5f45">→</div>
+        <div style="flex:1;min-width:118px;border:1px solid #4b3d27;padding:8px 9px;background:rgba(12,9,6,.6)">
+          <b style="color:#dcbf80">③ AI</b><br><span style="color:#9c8f77">ai.js · nav.js</span><br>巡逻 / 追 / 逃 · BFS
+        </div>
+        <div style="align-self:center;color:#6d5f45">→</div>
+        <div style="flex:1;min-width:118px;border:1px solid #4b3d27;padding:8px 9px;background:rgba(12,9,6,.6)">
+          <b style="color:#dcbf80">④ 纪元规则</b><br><span style="color:#9c8f77">era-rules.js</span><br>每段一个动词
+        </div>
+        <div style="align-self:center;color:#6d5f45">→</div>
+        <div style="flex:1;min-width:118px;border:1px solid #4b3d27;padding:8px 9px;background:rgba(12,9,6,.6)">
+          <b style="color:#dcbf80">⑤ 世界重建</b><br><span style="color:#9c8f77">build-props.js</span><br>实例化 · 脏标记
+        </div>
+        <div style="align-self:center;color:#6d5f45">→</div>
+        <div style="flex:1;min-width:118px;border:1px solid #4b3d27;padding:8px 9px;background:rgba(12,9,6,.6)">
+          <b style="color:#dcbf80">⑥ 渲染</b><br><span style="color:#9c8f77">three r160</span><br>阴影每 3 帧
+        </div>
+        <div style="align-self:center;color:#6d5f45">→</div>
+        <div style="flex:1;min-width:118px;border:1px solid #4b3d27;padding:8px 9px;background:rgba(12,9,6,.6)">
+          <b style="color:#dcbf80">⑦ UI</b><br><span style="color:#9c8f77">observe · codex</span><br>双声道 · 史册
+        </div>
+      </div>
+    </div>
+    <div class="cols c3" style="margin-top:4px">
+      <div class="card">
+        <h3>帧循环</h3>
+        <ul>
+          <li><code>requestAnimationFrame</code> 不锁帧；高刷屏能跑满</li>
+          <li><code>dt</code> 钳在 0.05 秒，防止切后台后瞬移</li>
+          <li>渲染顺序固定：相机 → 实体同步 → 粒子 → 渲染</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>预算</h3>
+        <ul>
+          <li>draw calls ≈ <b>90</b>，三角形 ≈ <b>140k</b></li>
+          <li>阴影 pass 每 3 帧一次（省约 2/3）</li>
+          <li>低帧率：关阴影、去法线、分辨率降到 0.7</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>为什么是经典脚本</h3>
+        <ul>
+          <li>单文件交付：<code>build_game_single.py</code> 把 83 个脚本内联</li>
+          <li>全局命名空间，加载顺序即依赖顺序</li>
+          <li>没有打包器：改一行、刷新即可，适合课程迭代</li>
+        </ul>
+      </div>
+    </div>
+    <div class="cols c3" style="margin-top:4px">
+      <div class="card">
+        <h3>状态机</h3>
+        <ul>
+          <li><code>title</code> → <code>play</code> → <code>observe</code> → <code>dead</code> → 判词</li>
+          <li>观察时暂停输入但不暂停世界（事件还在走）</li>
+          <li>换纪元由 <code>migrate.js</code> 统一收口</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>事件管线</h3>
+        <ul>
+          <li>事件表写 <code>at</code>（第几秒）与 <code>dur</code></li>
+          <li>触发 → 改地形（<code>setT</code>）/ 生成人类 / 起火</li>
+          <li>同时写「回声」与「你们不知道的事」两条记录</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>判词链路</h3>
+        <ul>
+          <li><code>collectRunRecord()</code> 汇总这一局</li>
+          <li>POST <code>/api/judge</code> → Worker → DeepSeek</li>
+          <li>四项分数：活下来 / 牵连 / 见证 / 人情；失败回落本地判词</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 架构 2 · 模块与数据 -->
+<section class="slide">
+  <div class="kicker">ARCH 2 · 模块与数据</div>
+  <h2>代码怎么分，数据怎么走</h2>
+  <div class="body">
+    <div class="cols c2">
+      <div class="card">
+        <h3>目录与职责</h3>
+        <table>
+          <tr><th>目录</th><th>职责</th></tr>
+          <tr><td><code>js/core</code></td><td>材质、纹理、地形、模型拼装、火焰与粒子</td></tr>
+          <tr><td><code>js/models</code></td><td>人（拼装 / 蒙皮 / 内嵌 GLB 头）、猫、动画</td></tr>
+          <tr><td><code>js/data</code></td><td>六段纪元、24 条史事、支线人物、成就</td></tr>
+          <tr><td><code>js/game</code></td><td>循环、玩家、AI、寻路、纪元规则、存档、判词</td></tr>
+          <tr><td><code>js/ui</code></td><td>观察卡、史册、HUD、物件标签</td></tr>
+          <tr><td><code>js/lib</code></td><td>GLTFLoader（ESM → 经典脚本）</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h3>数据流</h3>
+        <ul>
+          <li><b>史实</b> → <code>claims.json</code>（据 / 推断 / 设）→ <code>era-*.js</code> 的 <code>fact / dispute</code></li>
+          <li><b>事件表</b>：<code>at</code> 秒触发 → 改地形 / 驱动人类反应 → 写进回声与「你们不知道的事」</li>
+          <li><b>玩家状态</b>：六条状态 + 鼠账四量 → 阈值解锁 → 史册</li>
+          <li><b>关系</b>：信任 / 见识 → 支线 → <code>questLog</code> → 判词的「人情」</li>
+          <li><b>存档</b>：每段纪元开始写 localStorage 快照</li>
+        </ul>
+      </div>
+    </div>
+    <div class="term" style="margin-top:2px">
+      <div class="dim">// 单文件构建（不打包，只内联）</div>
+      <div><span class="cmd">python week-09/code/build_game_single.py</span></div>
+      <div class="ok">scripts inlined: 83</div>
+      <div class="dim">output: deploy/louxiang/index.html (1776 KB, js 1709 KB)</div>
+    </div>
+    <div class="cols c3" style="margin-top:4px">
+      <div class="card">
+        <h3>数据规模</h3>
+        <ul>
+          <li>6 段纪元 · 24 条史事 · 24 条主张</li>
+          <li>6 条支线 · 6 个低处的人 · 6 个高处的人</li>
+          <li>83 个脚本 · 1 个 HTML · 1 个 Worker</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>加载顺序就是依赖</h3>
+        <ul>
+          <li><code>three.min.js</code> → <code>textures</code> → <code>geo-advanced</code> → <code>materials</code></li>
+          <li><code>data/*</code> → <code>game/*</code> → <code>main.js:boot()</code></li>
+          <li>顺序错了就是 <code>undefined</code>；测试里有一条专门锁脚本顺序</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>一处真实的耦合</h3>
+        <ul>
+          <li><code>rig.torso.position</code> 是旧拼装模型的接口</li>
+          <li>蒙皮模型用代理对象吃掉这次赋值，动画代码不用改</li>
+          <li>这就是"换建模方式"时最省事的一刀</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Loop 2 命令 -->
+<section class="slide">
+  <div class="kicker">LOOP 2 · 现场跑</div>
+  <h2>自动化测试：47 + 4</h2>
+  <div class="body split">
+    <div class="term">
+      <div><span class="dim">$</span> <span class="cmd">cd week-10/tests</span></div>
+      <div><span class="dim">$</span> <span class="cmd">npx vitest run</span></div>
+      <div class="dim" style="margin-top:6px"> Test Files  10 passed (10)</div>
+      <div class="ok">      Tests  54 passed (54)</div>
+      <div class="dim">   Duration  1.14s</div>
+      <div style="margin-top:10px"><span class="dim">$</span> <span class="cmd">npx playwright test</span></div>
+      <div class="ok">  4 passed (11.4s)</div>
+      <div class="dim" style="margin-top:6px"> ok 1 页面能加载、能开始、无控制台错误</div>
+      <div class="dim"> ok 2 支线标记：可接与进行中</div>
+      <div class="dim"> ok 3 存档与继续</div>
+      <div class="dim"> ok 4 公开链接可访问</div>
+    </div>
+    <div>
+      <div class="card">
+        <h3>现场一句话</h3>
+        <p>单元测试是<b>不打开浏览器</b>就能验证的那些事：史实标注、结构不变量、回归锁；<br>
+          Playwright 是<b>必须真的打开页面</b>才能验证的那些事。</p>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <h3>这些测试抓到过真问题</h3>
+        <p>第一次跑就红了 3 条：<b>7 条「据」没写定位</b>、陈桥兵变那条没引《宋史》。
+          补完 claims 与正文才绿——测试在约束内容，不只是约束代码。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Loop 2 测了什么 -->
+<section class="slide">
+  <div class="kicker">LOOP 2 · 测什么</div>
+  <h2>游戏逻辑 + 历史边界</h2>
+  <div class="body">
+    <div class="cols c2">
+      <div class="card">
+        <h3>游戏逻辑</h3>
+        <ul>
+          <li>六条支线的类型与数量；支线标记（！ / ？ / ✓）</li>
+          <li>存档写入与「继续」入口</li>
+          <li>寻路：BFS 路径、切向滑墙、0.45 s 换目标、1.0 s 脱困</li>
+          <li>阴影每 3 帧刷新；低帧降级去法线</li>
+          <li>蒙皮人物：骨骼、权重属性、<code>?skin=0</code> 回退</li>
+          <li>屋顶：瓦垄 / 板瓦 / 瓦当 / 翼角</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>历史边界</h3>
+        <ul>
+          <li><span class="tag ju">据</span>必须给<b>卷次 / 页码 / 期号 / PMID / DOI</b>（报纸给到月、日）</li>
+          <li><span class="tag tui">推断</span>必须写清推断了什么</li>
+          <li><span class="tag she">设</span>必须说明是设计性布置</li>
+          <li><b>cutoff</b>：六段年份严格递增且等于 960 / 1347 / 1640 / 1910 / 1958 / 2020</li>
+          <li>书名 / 作者须出现在对应正文里</li>
+          <li>回归：<b>九门二十万</b>不作为事实，三种记法并置</li>
+        </ul>
+      </div>
+    </div>
+    <div class="term" style="margin-top:2px">
+      <div class="dim">// 一处「据」的写法（claims.json）</div>
+      <div>"nineGates": { "claim": "据", "src": "《明史·五行志》卷二十九；骆养性奏报（1644）",
+      <div class="dim" style="padding-left:22px">"note": "「二十余万」查无出处，另列争论。" }</div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 · Loop 3 浏览器 -->
+<section class="slide">
+  <div class="kicker">LOOP 3 · 浏览器回路</div>
+  <h2>无头 Playwright：零错误、能玩、能续</h2>
+  <div class="body">
+    <div class="cols c3">
+      <div><img class="shot" src="../artifacts/loop3-start.png" alt="开始游戏"><div class="cap">开局：加载、点开始、console 零错误</div></div>
+      <div><img class="shot" src="../artifacts/loop3-quest.png" alt="支线标记"><div class="cap">接支线：头顶出现「？0/3」</div></div>
+      <div><img class="shot" src="../artifacts/loop3-continue.png" alt="继续游戏"><div class="cap">刷新后「继续」回到纪元一</div></div>
+    </div>
+    <div class="cols c2" style="margin-top:2px">
+      <div class="card">
+        <h3>四项检查</h3>
+        <ul>
+          <li>页面加载 + 进入游戏 + <b>console/pageerror 为空</b></li>
+          <li>支线标记出现 <code>？0/3</code></li>
+          <li>存档写入，刷新后「继续」可用</li>
+          <li>公开链接可访问（断网自动 skip）</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>关于 @playwright/mcp</h3>
+        <p>本目录的 e2e 与 MCP 跑的是同一套 Playwright API；MCP 配置见
+          <code>tests/README.md</code>：<br>
+          <code>npx @playwright/mcp@latest --browser chrome</code></p>
+        <p class="note">MCP 没配好时，直接 <code>npx playwright test --headed</code> 也能现场演示。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 · Loop 4 反馈 -->
+<section class="slide">
+  <div class="kicker">LOOP 4 · 反馈 → 回归</div>
+  <h2>六条反馈，六条回归锁</h2>
+  <div class="body">
+    <table>
+      <tr><th>#</th><th>原话</th><th>修复</th><th>回归测试</th></tr>
+      <tr>
+        <td><b>1</b></td>
+        <td>「出现严重掉帧，建议做成 120 帧。」<br><span class="cap">转述，verbatim = false</span></td>
+        <td>像素比 1.25；PCF 阴影；自适应分辨率；低帧降级；阴影每 3 帧</td>
+        <td><code>feedback.spec.js › 掉帧</code></td>
+      </tr>
+      <tr>
+        <td><b>2</b></td>
+        <td>「路人行为低能，老是撞墙。」<br><span class="cap">转述，verbatim = false</span></td>
+        <td>切向滑墙（±0.9/±1.7/±2.4）；0.45 s 换目标；1.0 s 脱困；巡逻目标校验可达性</td>
+        <td><code>nav.spec.js › 撞墙</code></td>
+      </tr>
+      <tr>
+        <td><b>3</b></td>
+        <td>「猫卡在墙里出不来。」<br><span class="cap">转述，verbatim = false</span></td>
+        <td>猫改走地面路径（原来 <code>climber=true</code> 把墙当路）；每帧 <code>unstuckEntity</code> 兜底</td>
+        <td><code>nav.spec.js › 猫走地面</code></td>
+      </tr>
+      <tr>
+        <td><b>4</b></td>
+        <td>「人物还是不像人。」<br><span class="cap">转述，verbatim = false</span></td>
+        <td>拼装 → 骨骼蒙皮 → 内嵌 GLB（<code>?realhead=1</code> 试用）</td>
+        <td><code>skinned.spec.js</code></td>
+      </tr>
+      <tr>
+        <td><b>5</b></td>
+        <td>「猫的建模有严重问题。」<br><span class=cap>转述，verbatim = false</span></td>
+        <td>猫模型重写；根因是眨眼把眼 scale 设成 1，眼睛变成两片大板</td>
+        <td><code>nav.spec.js › 猫眨眼</code></td>
+      </tr>
+      <tr>
+        <td><b>6</b></td>
+        <td>「剧情关键 NPC 不够明显。」<br><span class=cap>转述，verbatim = false</span></td>
+        <td>常驻名牌（锚在头骨上方，可接支线时变亮）+ 小地图金/绿点</td>
+        <td><code>nav.spec.js › 剧情人物</code></td>
+      </tr>
+    </table>
+    <p class="note">修复前后（六纪元 × 2400 帧探针）：撞墙帧占比最大 <b>2.8% → 0.6%</b>；落在墙格的帧：<b>全 0</b>。</p>
+    <div class="cols c2" style="margin-top:4px">
+      <div class="card">
+        <h3>诚实的一句</h3>
+        <p>这几条是<b>转述</b>，不是逐字原话。要满足"两位朋友的原话"，把
+          <code>feedback.json</code> 的 <code>raw</code> 换成原句、<code>verbatim</code> 改成 <code>true</code>；
+          测试会强制要求：<b>有原话，就必须有修复说明与回归测试。</b></p>
+      </div>
+      <div class="card">
+        <h3>采集工具</h3>
+        <p><code>feedback/form.html</code>：本地打开即可填，生成 JSON 可复制。<br>
+          链接：<b>louxiang.louxiang.workers.dev</b></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 · 困难 -->
+<section class="slide">
+  <div class="kicker">现场必讲的坑</div>
+  <h2>蒙皮人物炸成一团尖刺</h2>
+  <div class="body split">
+    <div>
+      <div class="card">
+        <h3>症状</h3>
+        <p>把人物从"部件拼装"换成"骨骼 + 蒙皮"之后，人物炸成一团放射状尖刺，头浮在半空。</p>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <h3>排查（两次都错）</h3>
+        <ul>
+          <li>第一次：怀疑权重——"最近两根骨骼"会把左右手缝在一起；改成只和父子骨骼混合。</li>
+          <li>结果：<b>仍然炸</b>。</li>
+          <li>第二次：检查几何本身——<b>索引几何没展开</b>。</li>
+        </ul>
+      </div>
+    </div>
+    <div>
+      <div class="term">
+        <div class="dim">// 错：CylinderGeometry 是 indexed，按顶点顺序读就会连错</div>
+        <div><span class="cmd">for (const p of parts) vcount += p.geo.attributes.position.count;</span></div>
+        <div style="margin-top:10px" class="dim">// 对：先展开索引，再合并</div>
+        <div><span class="ok">if (p.geo.index) p.geo = p.geo.toNonIndexed();</span></div>
+      </div>
+      <div class="card" style="margin-top:10px">
+        <h3>教训</h3>
+        <p>先验证最基础的假设（三角形顺序），再去调上层参数（权重）。</p>
+        <p class="note">备选坑：r160 的 UMD 构建缺 <code>Loader.setPriority/setCache</code>，GLTFLoader 一构造就崩；补 10 个空方法后 parse 通过。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · 收尾 -->
+<section class="slide">
+  <div class="kicker">收尾 · 现状与缺口</div>
+  <h2>现在能玩什么，还差什么</h2>
+  <div class="body">
+    <div class="cols c3">
+      <div class="card">
+        <div class="num">6<small>段中国城市史</small></div>
+        <p>960 / 1347 / 1640 / 1910 / 1958 / 2020，每段一个动词。</p>
+      </div>
+      <div class="card">
+        <div class="num">24<small>条史事标注</small></div>
+        <p>据 / 推断 / 设，能给出处，也能给出争论。</p>
+      </div>
+      <div class="card">
+        <div class="num">58<small>项自动检查</small></div>
+        <p>vitest 54 + Playwright 4。</p>
+      </div>
+    </div>
+    <div class="cols c2" style="margin-top:2px">
+      <div class="card">
+        <h3>还没做完的</h3>
+        <ul>
+          <li>朋友的<b>逐字原话</b>（Loop 4 唯一缺口）</li>
+          <li>人物：脸能做出来，但还不"像谁"；布料没有褶皱</li>
+          <li>内嵌 GLB 管线已通，但合适的头部资产还没找到</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>演示地址</h3>
+        <p style="font-family:Consolas,monospace;font-size:15px;color:#cbb27c">https://louxiang.louxiang.workers.dev</p>
+        <p class="note">电脑打开；点「开始千年生存」。判词需要联网（Cloudflare Worker 代理）。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="hud">
+  <span id="pageno">01 / 10</span>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="dots" id="dots"></div>
+</div>
+<div class="hint">← → 翻页 ／ 空格前进</div>
+
+<script>
+(function () {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const dots = document.getElementById('dots');
+  const bar = document.getElementById('bar');
+  const pageno = document.getElementById('pageno');
+  let i = 0;
+
+  slides.forEach(function () {
+    const d = document.createElement('i');
+    dots.appendChild(d);
+  });
+  const dotEls = Array.from(dots.children);
+
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (s, k) { s.classList.toggle('on', k === i); });
+    dotEls.forEach(function (d, k) { d.classList.toggle('on', k === i); });
+    bar.style.width = ((i + 1) / slides.length * 100) + '%';
+    pageno.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown' || e.key === 'Enter') {
+      e.preventDefault(); show(i + 1);
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp' || e.key === 'Backspace') {
+      e.preventDefault(); show(i - 1);
+    } else if (e.key === 'Home') { show(0); }
+    else if (e.key === 'End') { show(slides.length - 1); }
+    else if (e.key === 'f' || e.key === 'F') {
+      if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+    }
+  });
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a,button')) return;
+    show(e.clientX > window.innerWidth * 0.5 ? i + 1 : i - 1);
+  });
+
+  window.addEventListener('hashchange', function () {
+    const n = parseInt((location.hash || '').replace('#', ''), 10);
+    if (isFinite(n) && n > 0) show(n - 1);
+  });
+
+  const fromHash = parseInt((location.hash || '').replace('#', ''), 10);
+  show(isFinite(fromHash) && fromHash > 0 ? fromHash - 1 : 0);
+})();
+</script>
+</body>
+</html>

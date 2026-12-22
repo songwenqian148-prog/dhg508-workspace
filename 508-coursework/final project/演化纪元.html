@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>演化纪元 · Evolution Era</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:100%;height:100%;overflow:hidden;background:#02060c;
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  color:#e8f4ff;-webkit-font-smoothing:antialiased;user-select:none;cursor:default}
+#game{display:block;position:fixed;inset:0}
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 42%,rgba(12,44,78,.80),rgba(2,6,12,.97));
+  backdrop-filter:blur(4px);z-index:10;padding:26px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hidden{display:none!important}
+.panel{width:min(940px,94vw);max-height:88vh;overflow:auto;border-radius:20px;padding:30px 34px;
+  background:linear-gradient(160deg,rgba(14,34,58,.94),rgba(6,16,30,.96));
+  border:1px solid rgba(90,190,255,.28);box-shadow:0 0 60px rgba(40,140,255,.18),inset 0 0 40px rgba(40,140,255,.05)}
+h1.title{font-size:clamp(38px,7vw,72px);font-weight:800;letter-spacing:.16em;
+  background:linear-gradient(100deg,#6ff0d0,#5cc8ff 45%,#b98cff);-webkit-background-clip:text;
+  background-clip:text;color:transparent;text-align:center;line-height:1.15}
+.subtitle{text-align:center;color:#8fb6d8;letter-spacing:.42em;font-size:13px;margin-top:10px}
+.divider{height:1px;margin:24px 0;background:linear-gradient(90deg,transparent,rgba(90,190,255,.45),transparent)}
+h2{font-size:22px;letter-spacing:.1em;color:#bfe6ff;font-weight:700}
+.btn{display:inline-block;padding:13px 34px;border-radius:999px;cursor:pointer;font-size:16px;letter-spacing:.12em;
+  border:1px solid rgba(110,220,255,.5);background:linear-gradient(120deg,rgba(40,140,220,.35),rgba(90,220,200,.28));
+  color:#e9f8ff;transition:.18s;font-weight:600}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 26px rgba(70,190,255,.35);border-color:#7fe6ff}
+.btn.ghost{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.22)}
+.center{text-align:center}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:8px}
+.keyrow{display:flex;align-items:center;gap:10px;color:#a8c8e0;font-size:14px}
+.kbd{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:28px;padding:0 8px;
+  border-radius:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);
+  font-size:12px;font-weight:700;color:#dff2ff;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.eraCard .eraNo{color:#5cc8ff;letter-spacing:.5em;font-size:13px}
+.eraCard .eraName{font-size:clamp(30px,5vw,52px);font-weight:800;margin:6px 0 2px;
+  background:linear-gradient(100deg,#8ff0d0,#5cc8ff,#b98cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eraCard .eraTime{color:#7fa8c8;letter-spacing:.3em;font-size:13px;margin-bottom:20px}
+.eraCard .eraText{font-size:16px;line-height:2;color:#c6dcee;text-align:justify}
+#dialog .panel{max-width:760px}
+.dlgHead{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.avatar{width:52px;height:52px;border-radius:50%;flex:0 0 auto;
+  background:radial-gradient(circle at 35% 32%,#bff4ff,#3aa8ff 60%,#1a4f8a);
+  box-shadow:0 0 24px rgba(90,200,255,.6);animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 18px rgba(90,200,255,.5)}50%{box-shadow:0 0 34px rgba(120,230,255,.9)}}
+.dlgName{font-size:19px;font-weight:700;color:#9fe4ff;letter-spacing:.08em}
+.dlgText{font-size:17px;line-height:2.05;color:#dcecf8;min-height:120px;text-align:justify}
+.dlgHint{margin-top:18px;font-size:13px;color:#6d92b4;letter-spacing:.16em;text-align:right}
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.choice{padding:12px 20px;border-radius:12px;cursor:pointer;font-size:15px;color:#d8ecff;
+  border:1px solid rgba(100,200,255,.32);background:rgba(60,140,220,.14);transition:.16s}
+.choice:hover{background:rgba(90,200,255,.28);transform:translateX(6px)}
+.organs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-top:18px}
+.organ{border-radius:15px;padding:16px;border:1px solid rgba(120,180,230,.2);
+  background:linear-gradient(150deg,rgba(24,48,78,.7),rgba(10,22,40,.8));transition:.18s;cursor:pointer;position:relative}
+.organ.can{border-color:rgba(110,230,190,.6);box-shadow:0 0 22px rgba(70,220,180,.18)}
+.organ.can:hover{transform:translateY(-3px);box-shadow:0 0 30px rgba(70,230,190,.35)}
+.organ.maxed{cursor:default;opacity:.72;border-color:rgba(190,150,255,.55)}
+.organ:not(.can):not(.maxed){opacity:.55;cursor:not-allowed}
+.oi{font-size:26px;color:#7fe6ff;line-height:1}
+.on{font-size:17px;font-weight:700;margin:8px 0 4px;color:#e2f3ff;display:flex;justify-content:space-between;align-items:baseline}
+.on .lv{font-size:12px;color:#7fb8e0;font-weight:600}
+.od{font-size:13px;color:#9fbdd4;line-height:1.7;min-height:34px}
+.oc{margin-top:10px;font-size:13px;font-weight:700;color:#7fd6c0;letter-spacing:.05em}
+.organ.maxed .oc{color:#c3a4ff}
+.hint{margin-top:20px;text-align:center;font-size:13px;color:#6d92b4;letter-spacing:.1em}
+.hint b{color:#9fe4ff}
+::-webkit-scrollbar{width:9px}
+::-webkit-scrollbar-thumb{background:rgba(90,180,255,.35);border-radius:9px}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<div id="menu" class="screen">
+  <div class="panel center">
+    <h1 class="title">演 化 纪 元</h1>
+    <div class="subtitle">EVOLUTION &nbsp; ERA</div>
+    <div class="divider"></div>
+    <p style="color:#a8c8e0;font-size:15px;line-height:2;max-width:640px;margin:0 auto">
+      从深海热泉里的第一个细胞，到跨越六亿年的演化长河。<br>
+      进食、变异、选择你的器官，与古老的生命对话，<br>
+      一步步走出属于你自己的进化之路。
+    </p>
+    <div class="divider"></div>
+    <div class="keys" style="max-width:640px;margin:0 auto 22px">
+      <div class="keyrow"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> / 方向键　移动</div>
+      <div class="keyrow"><span class="kbd">空格</span> 冲刺（也可按住鼠标朝光标游动）</div>
+      <div class="keyrow"><span class="kbd">E</span> 与附近的生命对话</div>
+      <div class="keyrow"><span class="kbd">Tab</span> 打开进化之树</div>
+    </div>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+      <div class="btn" id="startBtn">开 始 演 化</div>
+      <div class="btn ghost" id="soundBtn">音效：开</div>
+    </div>
+  </div>
+</div>
+
+<div id="intro" class="screen hidden">
+  <div class="panel eraCard" style="max-width:720px">
+    <div class="eraNo" id="introNo">纪元 一</div>
+    <div class="eraName" id="introName">太古宙</div>
+    <div class="eraTime" id="introTime">约 38 亿年前</div>
+    <div class="eraText" id="introText"></div>
+    <div class="divider"></div>
+    <div class="center"><div class="btn" id="introBtn">进 入 纪 元</div></div>
+  </div>
+</div>
+
+<div id="dialog" class="screen hidden">
+  <div class="panel">
+    <div class="dlgHead">
+      <div class="avatar"></div>
+      <div class="dlgName" id="dlgName">原初之灵</div>
+    </div>
+    <div class="dlgText" id="dlgText"></div>
+    <div class="choices hidden" id="dlgChoices"></div>
+    <div class="dlgHint" id="dlgHint">点击 / 空格 继续 ▸</div>
+  </div>
+</div>
+
+<div id="evolve" class="screen hidden"></div>
+
+<div id="ending" class="screen hidden">
+  <div class="panel center" style="max-width:760px">
+    <h1 class="title" style="font-size:clamp(30px,5vw,54px)">智 慧 黎 明</h1>
+    <div class="subtitle">THE &nbsp; DAWN &nbsp; OF &nbsp; MIND</div>
+    <div class="divider"></div>
+    <div id="endingText" style="font-size:16px;line-height:2.1;color:#c6dcee;text-align:justify"></div>
+    <div class="divider"></div>
+    <div id="endingStats" style="color:#9fe4ff;font-size:14px;line-height:2;margin-bottom:22px"></div>
+    <div class="btn" id="againBtn">再 次 演 化</div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   画布 / 基础工具
+   ============================================================ */
+var canvas = document.getElementById('game');
+var ctx = canvas.getContext('2d');
+var VW = 0, VH = 0;
+function resize(){
+  var dpr = Math.min(window.devicePixelRatio || 1, 2);
+  VW = window.innerWidth; VH = window.innerHeight;
+  canvas.width = Math.floor(VW * dpr); canvas.height = Math.floor(VH * dpr);
+  canvas.style.width = VW + 'px'; canvas.style.height = VH + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+var TAU = Math.PI * 2;
+function rand(a, b){ return a + Math.random() * (b - a); }
+function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+function lerp(a, b, t){ return a + (b - a) * t; }
+function dist(ax, ay, bx, by){ return Math.hypot(ax - bx, ay - by); }
+
+/* ============================================================
+   音效
+   ============================================================ */
+var actx = null, soundOn = true;
+function sfx(freq, dur, type, vol){
+  if(!soundOn) return;
+  try{
+    if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    var t = actx.currentTime;
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol || 0.04, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }catch(e){}
+}
+function sfxEat(){ sfx(rand(540, 780), 0.08, 'triangle', 0.035); }
+function sfxHit(){ sfx(rand(110, 165), 0.11, 'sawtooth', 0.045); }
+function sfxUp(){ sfx(430, 0.09, 'sine', 0.05); setTimeout(function(){ sfx(680, 0.15, 'sine', 0.05); }, 85); }
+function sfxOpen(){ sfx(300, 0.5, 'sine', 0.05); setTimeout(function(){ sfx(450, 0.6, 'sine', 0.04); }, 140); }
+function sfxDeath(){ sfx(180, 0.5, 'sawtooth', 0.05); }
+
+/* ============================================================
+   物种数据
+   ============================================================ */
+var SPECIES = {
+  microbe:   {name:'游微生物', r:9,  hp:12,  atk:3,  speed:60,  color:'#8fe3ff', dna:1, ai:'flee',   shape:'blob'},
+  phage:     {name:'噬菌体',   r:10, hp:22,  atk:6,  speed:110, color:'#ff7a9c', dna:2, ai:'hunter', shape:'virus'},
+  trilobite: {name:'三叶虫',   r:14, hp:36,  atk:6,  speed:75,  color:'#c9a86a', dna:3, ai:'flee',   shape:'shell'},
+  sponge:    {name:'古海绵',   r:18, hp:64,  atk:4,  speed:16,  color:'#9ad0b0', dna:3, ai:'wander', shape:'sponge'},
+  anomalo:   {name:'奇虾',     r:26, hp:125, atk:14, speed:125, color:'#ff9a4d', dna:6, ai:'hunter', shape:'shrimp'},
+  ammonite:  {name:'菊石',     r:16, hp:52,  atk:7,  speed:82,  color:'#d9b3ff', dna:3, ai:'wander', shape:'shell'},
+  placoderm: {name:'盾皮鱼',   r:24, hp:115, atk:15, speed:135, color:'#7fa8d8', dna:6, ai:'hunter', shape:'fish'},
+  armorfish: {name:'甲胄鱼',   r:14, hp:42,  atk:8,  speed:98,  color:'#b8c9a0', dna:3, ai:'flee',   shape:'fish'},
+  dragonfly: {name:'巨脉蜻蜓', r:15, hp:48,  atk:9,  speed:205, color:'#a0e8ff', dna:4, ai:'hunter', shape:'insect'},
+  arthro:    {name:'节胸马陆', r:22, hp:105, atk:13, speed:92,  color:'#8a6b4a', dna:5, ai:'wander', shape:'bug'},
+  amphib:    {name:'始螈',     r:18, hp:72,  atk:10, speed:115, color:'#7fd6a0', dna:4, ai:'flee',   shape:'amphib'},
+  raptor:    {name:'小盗龙',   r:17, hp:78,  atk:14, speed:195, color:'#d0a060', dna:5, ai:'hunter', shape:'dino'},
+  mammal:    {name:'哺乳形兽', r:11, hp:36,  atk:6,  speed:155, color:'#c9a0d0', dna:4, ai:'flee',   shape:'blob'},
+  trex:      {name:'暴龙',     r:32, hp:210, atk:22, speed:122, color:'#b06050', dna:10,ai:'hunter', shape:'dino'},
+  wolf:      {name:'恐狼',     r:16, hp:84,  atk:16, speed:215, color:'#8a8a96', dna:5, ai:'hunter', shape:'blob'},
+  deer:      {name:'原鹿',     r:15, hp:62,  atk:6,  speed:185, color:'#c8b088', dna:4, ai:'flee',   shape:'blob'},
+  titan:     {name:'大地懒',   r:30, hp:230, atk:20, speed:82,  color:'#9a8060', dna:9, ai:'wander', shape:'blob'}
+};
+
+/* ============================================================
+   器官 / 进化树
+   ============================================================ */
+var ORGANS = [
+  {id:'flagellum', name:'鞭毛', icon:'\u3030', desc:'提升移动速度 +18%',     max:4, cost:[2,3,4,6]},
+  {id:'nucleus',   name:'细胞核', icon:'\u25c9', desc:'提升生命上限 +26',      max:4, cost:[2,3,4,6]},
+  {id:'spikes',    name:'齿刺', icon:'\u2736', desc:'提升攻击力 +5',           max:4, cost:[2,3,4,6]},
+  {id:'shell',     name:'甲壳', icon:'\u2b21', desc:'受到的伤害减少 2.2',      max:4, cost:[2,3,4,6]},
+  {id:'fins',      name:'鳍足', icon:'\u2248', desc:'冲刺更快、冷却更短',      max:3, cost:[2,3,4]},
+  {id:'regen',     name:'再生', icon:'\u271a', desc:'持续恢复生命 +0.55 / 秒', max:3, cost:[2,3,4]}
+];
+
+/* ============================================================
+   纪元数据
+   ============================================================ */
+var ERAS = [
+  {
+    name:'太古宙 · 深海热泉', time:'约 38 亿年前', no:'纪元 一',
+    bg:['#03101c','#08324a'], accent:'#48d7ff', land:false,
+    world:{w:2600,h:1800},
+    food:{name:'有机分子', color:'#8ff0c0', n:48, dna:1, r:5},
+    spawns:[['microbe',11],['phage',6]],
+    npc:'原初之灵', req:3,
+    intro:'滚烫的海水从海底裂隙中喷涌而出。在这片黑暗而炽热的海洋里，你——第一个能够自我复制的生命——睁开了并不存在的眼睛。吞食、生长、复制，把基因写进永恒。',
+    lore:[
+      {name:'原初之灵', text:'……你终于醒了。'},
+      {name:'原初之灵', text:'在这片热泉里，我们只是两串互相缠绕的分子。没有眼睛，没有骨头，甚至没有“我”这个概念。'},
+      {name:'原初之灵', text:'但你能吃，能长大，能把自己复制下去。这就是全部的意义——在一切开始之前。'},
+      {name:'原初之灵', text:'去吃那些漂浮的有机分子吧，它们会变成你的进化能量。但小心噬菌体，它们比你先学会掠夺。'},
+      {name:'原初之灵', text:'当你积累了足够的器官，海底会裂开一道进化的门。穿过它，去看更大的世界。', choices:[
+        {text:'我会活下去的。'},
+        {text:'这个世界……还有别人吗？', next:{name:'原初之灵', text:'有。在更晚的时代里，会有无数种形态等着你去成为。它们都曾是你。'}}
+      ]}
+    ]
+  },
+  {
+    name:'寒武纪 · 生命大爆发', time:'约 5.4 亿年前', no:'纪元 二',
+    bg:['#041a20','#0a4a52'], accent:'#4fe0c0', land:false,
+    world:{w:3000,h:2000},
+    food:{name:'浮游藻类', color:'#b8f0a0', n:56, dna:1, r:5},
+    spawns:[['trilobite',9],['sponge',4],['anomalo',4],['microbe',6]],
+    npc:'化石之忆', req:7,
+    intro:'氧气第一次充满海洋，生命找到了新的可能。坚硬的外壳、复眼、利爪与颚——在短短两千万年里，几乎所有现代动物的祖先同时登场。这就是寒武纪大爆发。',
+    lore:[
+      {name:'化石之忆', text:'你听见了吗？整个海洋都在同时苏醒。'},
+      {name:'化石之忆', text:'寒武纪的阳光穿透了海水。有生命第一次长出了眼睛——从那一刻起，世界不再只有触觉，还有了“看见”。'},
+      {name:'化石之忆', text:'看见，就意味着被看见。于是甲壳、尖刺、牙齿，一切为了活到明天而生的东西，都在竞相生长。'},
+      {name:'化石之忆', text:'奇虾是这片海的王者，别去招惹它——除非你已足够庞大。三叶虫和海绵是你的食物。'},
+      {name:'化石之忆', text:'眼睛值得被铭记，不是吗？', choices:[
+        {text:'我会记住这一切。'},
+        {text:'进化……是被迫的吗？', next:{name:'化石之忆', text:'不。进化没有方向，只有选择。留下的，是恰好活下来的那一支。'}}
+      ]}
+    ]
+  },
+  {
+    name:'泥盆纪 · 鱼类时代', time:'约 3.9 亿年前', no:'纪元 三',
+    bg:['#051a2e','#0d3a66'], accent:'#5cc8ff', land:false,
+    world:{w:3400,h:2200},
+    food:{name:'小鱼群', color:'#9fe0ff', n:60, dna:1, r:5},
+    spawns:[['ammonite',8],['armorfish',10],['placoderm',5],['sponge',3]],
+    npc:'珊瑚低语', req:11,
+    intro:'脊椎，第一次出现在你的身体里。它像一根柔软的轴线，支撑着肌肉、连接着神经。从这一刻起，你的形态可以变得更大、更快、更强壮。',
+    lore:[
+      {name:'珊瑚低语', text:'低下头，感受那根贯穿你身体的轴——脊椎。'},
+      {name:'珊瑚低语', text:'有了它，你才第一次拥有了“骨架”。它让你能够长得更大，游得更远，也让你学会了疼痛。'},
+      {name:'珊瑚低语', text:'盾皮鱼的颌骨可以咬碎任何甲壳。但更重要的不是咬合，而是这根脊柱——它将被无数后代继承，从鱼到蛙，从蛙到兽，从兽到……你想象不到的东西。'},
+      {name:'珊瑚低语', text:'浅滩的方向，水面之上，有一片从未有生命踏足的土地。那里很危险，但空无一物。', choices:[
+        {text:'陆地……听起来像未来。'},
+        {text:'我会游得足够远。'}
+      ]}
+    ]
+  },
+  {
+    name:'石炭纪 · 登陆时代', time:'约 3.2 亿年前', no:'纪元 四',
+    bg:['#0a1c10','#1a4a22'], accent:'#7fe08a', land:true,
+    world:{w:3600,h:2400},
+    food:{name:'孢子与昆虫', color:'#e0f090', n:62, dna:1, r:5},
+    spawns:[['dragonfly',9],['arthro',7],['amphib',8],['trilobite',4]],
+    npc:'沼泽守护', req:15,
+    intro:'氧气浓度飙升，森林覆盖了整片大陆。生命爬出海洋，用四肢撑起身体，在泥泞的沼泽中呼吸空气。这是陆地第一次被生命染成绿色。',
+    lore:[
+      {name:'沼泽守护', text:'欢迎来到陆地。这里的空气比海水浓稠得多，也危险得多。'},
+      {name:'沼泽守护', text:'肺，是从鱼鳔变来的。四肢，是从鱼鳍变来的。身体没有重新发明什么，它只是把旧的东西用在了新的地方。'},
+      {name:'沼泽守护', text:'巨脉蜻蜓在头顶盘旋，它们的翅膀比你的身体还宽。节胸马陆在林间爬行，像一节节移动的树干。'},
+      {name:'沼泽守护', text:'陆地并不安全，但这里没有尽头。你可以一直走下去，走到地平线的另一边。', choices:[
+        {text:'那么我会一直走。'},
+        {text:'树会记得我们吗？', next:{name:'沼泽守护', text:'树会倒下，变成煤。几亿年后，会有人点燃它们，照亮另一个时代。'}}
+      ]}
+    ]
+  },
+  {
+    name:'白垩纪 · 恐龙时代', time:'约 1.2 亿年前', no:'纪元 五',
+    bg:['#1a1408','#4a3212'], accent:'#ffb860', land:true,
+    world:{w:4000,h:2600},
+    food:{name:'浆果与卵', color:'#ffd080', n:66, dna:1, r:5},
+    spawns:[['raptor',9],['mammal',9],['titan',4],['trex',3]],
+    npc:'岩层之心', req:19,
+    intro:'巨大的身影笼罩了大地。恐龙统治着每一片森林与平原，而你们——毛茸茸的小型生命——只能躲在夜里活动。但正是这不起眼的夜行者，将继承整个星球。',
+    lore:[
+      {name:'岩层之心', text:'看那些庞然大物。它们已经统治了一亿六千万年，从不觉得会有尽头。'},
+      {name:'岩层之心', text:'但天空正在变暗。不是今天，也不是明天——某一天，一块石头会从天上落下，尘埃会遮蔽阳光，巨兽会倒下。'},
+      {name:'岩层之心', text:'那时活下来的，不是最强大的，而是最能适应黑暗与寒冷的。是那些学会保持体温、学会照顾后代的小生命。'},
+      {name:'岩层之心', text:'你身上已经有了毛皮与温血。继续进化下去，你会长出一件它们永远无法拥有的东西。', choices:[
+        {text:'什么东西？', next:{name:'岩层之心', text:'一个足够大、足够复杂的大脑。然后，你会开始问“我是谁”。就像现在这样。'}},
+        {text:'那我会活到那一天。'}
+      ]}
+    ]
+  },
+  {
+    name:'全新世 · 智慧黎明', time:'约 20 万年前', no:'纪元 六',
+    bg:['#101a2e','#2a4a6a'], accent:'#a8d8ff', land:true,
+    world:{w:4200,h:2800},
+    food:{name:'果实与猎物', color:'#ffc0a0', n:66, dna:1, r:5},
+    spawns:[['wolf',9],['deer',10],['titan',4]],
+    npc:'火种', req:22,
+    intro:'你站起来了。前肢离开地面，头顶是浩瀚的星空。你第一次用双手握住了火，第一次在岩壁上画下自己的影子。演化，即将交给你最后一件礼物——思考自己的能力。',
+    lore:[
+      {name:'火种', text:'你终于来了。我们已经等了你四十亿年。'},
+      {name:'火种', text:'从第一个细胞到此刻，你吞食过、逃避过、战斗过、选择过。每一次变异都不是随机的巧合——是你替生命做出的决定。'},
+      {name:'火种', text:'现在，你的大脑已经能够想象不存在的东西：明天、死亡、神明、故事。这是演化从未有过的能力。'},
+      {name:'火种', text:'但你也要记住——智慧不是终点，而是一种责任。你会用它建造，也会用它毁灭。'},
+      {name:'火种', text:'去吧，穿过最后一道进化之门。去看看你亲手写下的未来。', choices:[
+        {text:'我不会忘记我从何而来。'},
+        {text:'那么，未来由我书写。'}
+      ]}
+    ]
+  }
+];
+
+/* ============================================================
+   玩家与游戏状态
+   ============================================================ */
+var BASE = {speed:205, maxHp:100, atk:6, armor:0, dashCd:2.4, dashPow:560, regen:0};
+
+var player = null;
+var world = {w:2600, h:1800};
+var enemies = [], foods = [], particles = [], floaters = [], decor = [], motes = [];
+var npc = null, portal = null;
+var cam = {x:0, y:0};
+var game = {state:'menu', era:0, time:0, totalDna:0, kills:0, deaths:0};
+
+/* ============================================================
+   输入
+   ============================================================ */
+var keys = {};
+function keyName(e){ var k = e.key.toLowerCase(); return k === ' ' ? 'space' : k; }
+window.addEventListener('keydown', function(e){
+  var k = keyName(e);
+  if(['arrowup','arrowdown','arrowleft','arrowright','space','tab'].indexOf(k) >= 0) e.preventDefault();
+  if(!keys[k]) onPress(k);
+  keys[k] = true;
+});
+window.addEventListener('keyup', function(e){ keys[keyName(e)] = false; });
+
+var mouseDown = false, mouseX = 0, mouseY = 0;
+canvas.addEventListener('mousedown', function(e){ mouseDown = true; mouseX = e.clientX; mouseY = e.clientY; });
+window.addEventListener('mouseup', function(){ mouseDown = false; });
+canvas.addEventListener('mousemove', function(e){ mouseX = e.clientX; mouseY = e.clientY; });
+canvas.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+
+/* ============================================================
+   DOM 引用
+   ============================================================ */
+var dom = {
+  menu: document.getElementById('menu'),
+  intro: document.getElementById('intro'),
+  dialog: document.getElementById('dialog'),
+  evolve: document.getElementById('evolve'),
+  ending: document.getElementById('ending'),
+  introNo: document.getElementById('introNo'),
+  introName: document.getElementById('introName'),
+  introTime: document.getElementById('introTime'),
+  introText: document.getElementById('introText'),
+  dlgName: document.getElementById('dlgName'),
+  dlgText: document.getElementById('dlgText'),
+  dlgChoices: document.getElementById('dlgChoices'),
+  dlgHint: document.getElementById('dlgHint'),
+  endingText: document.getElementById('endingText'),
+  endingStats: document.getElementById('endingStats')
+};
+
+/* ============================================================
+   进化计算
+   ============================================================ */
+function organLevel(id){ return player.organs[id] || 0; }
+function organTotal(){ var s = 0; for(var k in player.organs) s += player.organs[k]; return s; }
+
+function recompute(){
+  var s = {};
+  for(var kk in BASE) s[kk] = BASE[kk];
+  s.speed   *= 1 + 0.18 * organLevel('flagellum');
+  s.maxHp   += 26 * organLevel('nucleus');
+  s.atk     += 5 * organLevel('spikes');
+  s.armor   += 2.2 * organLevel('shell');
+  s.dashCd  *= Math.pow(0.78, organLevel('fins'));
+  s.dashPow += 65 * organLevel('fins');
+  s.regen   += 0.55 * organLevel('regen');
+  player.s = s;
+  player.maxHp = s.maxHp;
+  player.r = 11 + organTotal() * 1.15;
+  player.hp = Math.min(player.hp, player.maxHp);
+}
+
+/* ============================================================
+   游戏流程
+   ============================================================ */
+function startGame(){
+  player = {
+    x:0, y:0, vx:0, vy:0, r:11, hp:100, maxHp:100,
+    organs:{}, dna:0, hurt:0, invuln:1.5, t:0,
+    dashT:0, dashCd:0, dashDx:1, dashDy:0,
+    s:{}
+  };
+  for(var kk in BASE) player.s[kk] = BASE[kk];
+  game.era = 0; game.time = 0; game.totalDna = 0; game.kills = 0; game.deaths = 0;
+  dom.menu.classList.add('hidden');
+  dom.ending.classList.add('hidden');
+  loadEra(0);
+}
+
+function loadEra(i){
+  game.era = i;
+  var e = ERAS[i];
+  world = {w:e.world.w, h:e.world.h};
+  player.x = world.w/2; player.y = world.h/2;
+  player.vx = 0; player.vy = 0; player.invuln = 1.6; player.dashT = 0; player.dashCd = 0;
+  enemies = []; foods = []; particles = []; floaters = []; decor = []; motes = [];
+  portal = null;
+  recompute();
+  spawnFoods(e.food.n);
+  for(var si = 0; si < e.spawns.length; si++){
+    for(var k = 0; k < e.spawns[si][1]; k++) spawnEnemy(e.spawns[si][0], true);
+  }
+  makeMotes(); makeDecor();
+  npc = {x:world.w*0.5, y:world.h*0.26, name:e.npc, r:16, t:0, first:true};
+  dom.introNo.textContent = e.no;
+  dom.introName.textContent = e.name;
+  dom.introTime.textContent = e.time;
+  dom.introText.textContent = e.intro;
+  dom.intro.classList.remove('hidden');
+  game.state = 'intro';
+}
+
+function closeIntro(){
+  dom.intro.classList.add('hidden');
+  game.state = 'play';
+  if(game.era === 0 && npc.first){ npc.first = false; setTimeout(function(){ talkToNpc(); }, 350); }
+}
+
+function advanceEra(){
+  if(game.era >= ERAS.length - 1){ showEnding(); return; }
+  loadEra(game.era + 1);
+}
+
+function showEnding(){
+  game.state = 'ending';
+  portal = null;
+  dom.endingText.innerHTML = '四十亿年。从深海热泉里第一串自我复制的分子，到此刻正在阅读这段文字的你——<br><br>' +
+    '你曾是没有名字的细胞，是长出眼睛的三叶虫，是拥有脊椎的鱼，是第一次踏上陆地的四足动物，是躲过陨石寒冬的夜行者。' +
+    '每一次选择，都让生命在时间的岩层里多留下一道刻痕。<br><br>' +
+    '演化没有终点，只有继续。而接下来的故事，将由你来书写。';
+  dom.endingStats.innerHTML = '累计获得 DNA：<b>' + game.totalDna + '</b>　·　吞噬生命：<b>' + game.kills +
+    '</b>　·　进化器官：<b>' + organTotal() + '</b>　·　被吞噬：<b>' + game.deaths + '</b>';
+  dom.ending.classList.remove('hidden');
+}
+
+/* ============================================================
+   生成
+   ============================================================ */
+function spawnFoods(n){
+  var e = ERAS[game.era].food;
+  for(var i = 0; i < n; i++){
+    foods.push({
+      x:rand(60, world.w-60), y:rand(60, world.h-60),
+      r:e.r, color:e.color, dna:e.dna, t:rand(0, TAU), dead:false
+    });
+  }
+}
+function spawnOneFood(){
+  var e = ERAS[game.era].food;
+  foods.push({
+    x:rand(60, world.w-60), y:rand(60, world.h-60),
+    r:e.r, color:e.color, dna:e.dna, t:rand(0, TAU), dead:false
+  });
+}
+
+function spawnEnemy(id, initial){
+  var sp = SPECIES[id];
+  var x, y, tries = 0;
+  do{
+    x = rand(80, world.w-80); y = rand(80, world.h-80); tries++;
+  }while(!initial && tries < 20 && dist(x, y, player.x, player.y) < 600);
+  enemies.push({
+    id:id, sp:sp, x:x, y:y, vx:0, vy:0, r:sp.r, hp:sp.hp, maxHp:sp.hp,
+    hurt:0, t:rand(0, 10), wt:0, wx:1, wy:0, dead:false,
+    respawn:0, aggro: 340 + sp.r * 6
+  });
+}
+
+function makeMotes(){
+  motes = [];
+  var e = ERAS[game.era];
+  for(var i = 0; i < 150; i++){
+    motes.push({
+      x:rand(0, VW+200), y:rand(0, VH+200),
+      r:rand(0.6, 2.4), vx:rand(-14, 14), vy:rand(-22, -4),
+      a:rand(0.08, 0.4), c:e.accent
+    });
+  }
+}
+
+function makeDecor(){
+  decor = [];
+  var e = ERAS[game.era];
+  var n = Math.floor(world.w * world.h / 90000);
+  for(var i = 0; i < n; i++){
+    decor.push({
+      x:rand(0, world.w), y:rand(0, world.h),
+      t:rand(0, TAU), s:rand(0.6, 1.8),
+      kind: e.land ? (Math.random() < 0.6 ? 'grass' : 'rock')
+                   : (Math.random() < 0.6 ? 'weed' : 'coral'),
+      c: e.land ? (Math.random() < 0.5 ? '#2e6b38' : '#3a5a30') : '#1d4a58'
+    });
+  }
+}
+
+/* ============================================================
+   粒子 / 飘字
+   ============================================================ */
+function burst(x, y, color, n, spd, size){
+  for(var i = 0; i < n; i++){
+    var a = rand(0, TAU), v = rand(spd*0.3, spd);
+    particles.push({
+      x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v,
+      life:rand(0.3, 0.8), max:0.8, r:rand(1.5, size||3.5), color:color, g:rand(-20, 30)
+    });
+  }
+}
+function floatText(x, y, text, color){
+  floaters.push({x:x, y:y, text:text, color:color, life:1.1, max:1.1, vy:-42});
+}
+
+/* ============================================================
+   更新
+   ============================================================ */
+function update(dt){
+  game.time += dt;
+  for(var i = 0; i < motes.length; i++){
+    var m = motes[i];
+    m.x += m.vx * dt; m.y += m.vy * dt;
+    if(m.y < -50){ m.y = VH + 50; m.x = rand(0, VW+200); }
+    if(m.x < -50) m.x = VW + 50;
+    if(m.x > VW+250) m.x = -50;
+  }
+  updateParticles(dt);
+  if(game.state === 'play') updatePlay(dt);
+}
+
+function updateParticles(dt){
+  for(var i = particles.length - 1; i >= 0; i--){
+    var p = particles[i];
+    p.x += p.vx * dt; p.y += p.vy * dt;
+    p.vx *= (1 - 2.2*dt); p.vy = p.vy * (1 - 2.2*dt) + p.g * dt;
+    p.life -= dt;
+    if(p.life <= 0) particles.splice(i, 1);
+  }
+  for(var j = floaters.length - 1; j >= 0; j--){
+    var f = floaters[j];
+    f.y += f.vy * dt; f.vy *= (1 - 1.4*dt); f.life -= dt;
+    if(f.life <= 0) floaters.splice(j, 1);
+  }
+}
+
+function updatePlay(dt){
+  var p = player;
+  p.t += dt;
+  p.hurt = Math.max(0, p.hurt - dt);
+  p.invuln = Math.max(0, p.invuln - dt);
+  p.dashCd = Math.max(0, p.dashCd - dt);
+  p.hp = Math.min(p.maxHp, p.hp + p.s.regen * dt);
+
+  var dx = 0, dy = 0;
+  if(keys['a'] || keys['arrowleft']) dx -= 1;
+  if(keys['d'] || keys['arrowright']) dx += 1;
+  if(keys['w'] || keys['arrowup']) dy -= 1;
+  if(keys['s'] || keys['arrowdown']) dy += 1;
+  if(mouseDown){
+    var wx = mouseX + cam.x, wy = mouseY + cam.y;
+    var md = dist(p.x, p.y, wx, wy);
+    if(md > p.r + 6){ dx = (wx - p.x)/md; dy = (wy - p.y)/md; }
+  }
+  var len = Math.hypot(dx, dy);
+  if(len > 0.01){ dx /= len; dy /= len; p.dashDx = dx; p.dashDy = dy; }
+
+  if(p.dashT > 0){
+    p.dashT -= dt;
+    p.vx = p.dashDx * p.s.dashPow;
+    p.vy = p.dashDy * p.s.dashPow;
+    if(Math.random() < dt*40) burst(p.x, p.y, ERAS[game.era].accent, 1, 60, 2);
+  } else {
+    var k = 1 - Math.exp(-9 * dt);
+    p.vx = lerp(p.vx, dx * p.s.speed, k);
+    p.vy = lerp(p.vy, dy * p.s.speed, k);
+  }
+  p.x += p.vx * dt; p.y += p.vy * dt;
+  p.x = clamp(p.x, p.r, world.w - p.r);
+  p.y = clamp(p.y, p.r, world.h - p.r);
+
+  for(var i = 0; i < enemies.length; i++){
+    var e = enemies[i];
+    if(e.dead){
+      e.respawn -= dt;
+      if(e.respawn <= 0){ e.dead = false; resetEnemy(e); }
+      continue;
+    }
+    updateEnemy(e, dt);
+  }
+  separateEnemies();
+  collide(dt);
+
+  var fc = ERAS[game.era].food;
+  for(var fi = 0; fi < foods.length; fi++){
+    var f = foods[fi];
+    f.t += dt;
+    if(f.dead) continue;
+    if(dist(f.x, f.y, p.x, p.y) < p.r + f.r + 2){
+      f.dead = true;
+      gainDna(f.dna, f.x, f.y);
+      burst(f.x, f.y, f.color, 6, 90, 3);
+      sfxEat();
+    }
+  }
+  for(var fj = foods.length - 1; fj >= 0; fj--) if(foods[fj].dead) foods.splice(fj, 1);
+  if(foods.length < fc.n && Math.random() < dt * 3) spawnOneFood();
+
+  npc.t += dt;
+
+  if(!portal && organTotal() >= ERAS[game.era].req) spawnPortal();
+  if(portal){
+    portal.t += dt;
+    if(dist(portal.x, portal.y, p.x, p.y) < p.r + portal.r){
+      sfxOpen();
+      burst(portal.x, portal.y, ERAS[game.era].accent, 40, 220, 4);
+      advanceEra();
+    }
+  }
+}
+
+function resetEnemy(e){
+  e.hp = e.maxHp;
+  e.x = rand(80, world.w-80); e.y = rand(80, world.h-80);
+  e.vx = 0; e.vy = 0; e.hurt = 0;
+  var tries = 0;
+  while(dist(e.x, e.y, player.x, player.y) < 550 && tries++ < 30){
+    e.x = rand(80, world.w-80); e.y = rand(80, world.h-80);
+  }
+}
+
+function updateEnemy(e, dt){
+  e.t += dt;
+  e.hurt = Math.max(0, e.hurt - dt);
+  var d = dist(e.x, e.y, player.x, player.y) || 1;
+  var playerBigger = player.r > e.r * 1.08;
+  var enemyBigger = e.r > player.r * 1.08;
+  var tx = 0, ty = 0, chase = false;
+
+  if(e.sp.ai === 'hunter'){
+    if(d < e.aggro){
+      if(enemyBigger){ tx = (player.x - e.x)/d; ty = (player.y - e.y)/d; chase = true; }
+      else if(playerBigger){ tx = -(player.x - e.x)/d; ty = -(player.y - e.y)/d; chase = true; }
+    }
+  } else if(e.sp.ai === 'flee'){
+    if(d < 240 && playerBigger){ tx = -(player.x - e.x)/d; ty = -(player.y - e.y)/d; chase = true; }
+  }
+
+  if(!chase){
+    e.wt -= dt;
+    if(e.wt <= 0){ e.wt = rand(1.2, 3.4); var a = rand(0, TAU); e.wx = Math.cos(a); e.wy = Math.sin(a); }
+    tx = e.wx; ty = e.wy;
+  }
+  var sp = e.sp.speed * (chase ? 1 : 0.55);
+  var k = 1 - Math.exp(-4 * dt);
+  e.vx = lerp(e.vx, tx * sp, k);
+  e.vy = lerp(e.vy, ty * sp, k);
+  e.x += e.vx * dt; e.y += e.vy * dt;
+  if(e.x < e.r || e.x > world.w - e.r){ e.wx *= -1; e.vx *= -0.5; }
+  if(e.y < e.r || e.y > world.h - e.r){ e.wy *= -1; e.vy *= -0.5; }
+  e.x = clamp(e.x, e.r, world.w - e.r);
+  e.y = clamp(e.y, e.r, world.h - e.r);
+}
+
+function separateEnemies(){
+  for(var i = 0; i < enemies.length; i++){
+    var a = enemies[i]; if(a.dead) continue;
+    for(var j = i + 1; j < enemies.length; j++){
+      var b = enemies[j]; if(b.dead) continue;
+      var dx = b.x - a.x, dy = b.y - a.y;
+      var d = Math.hypot(dx, dy);
+      var rr = a.r + b.r;
+      if(d < rr && d > 0.01){
+        var push = (rr - d) * 0.5;
+        var nx = dx/d, ny = dy/d;
+        a.x -= nx*push; a.y -= ny*push;
+        b.x += nx*push; b.y += ny*push;
+      }
+    }
+  }
+}
+
+function collide(dt){
+  var p = player;
+  for(var i = 0; i < enemies.length; i++){
+    var e = enemies[i];
+    if(e.dead) continue;
+    var d = dist(e.x, e.y, p.x, p.y) || 1;
+    var rr = p.r + e.r;
+    if(d >= rr) continue;
+    var nx = (p.x - e.x)/d, ny = (p.y - e.y)/d;
+
+    if(p.r > e.r * 1.08){
+      e.hp -= p.s.atk * 2.0 * dt;
+      e.hurt = 0.12;
+      e.x -= nx * 60 * dt; e.y -= ny * 60 * dt;
+      if(Math.random() < dt * 16) burst(e.x, e.y, e.sp.color, 1, 70, 2.5);
+      if(Math.random() < dt * 3) sfxHit();
+      if(e.hp <= 0) killEnemy(e);
+    } else if(e.r > p.r * 1.08){
+      if(p.invuln <= 0){
+        p.hp -= Math.max(1.2, e.sp.atk * 1.7 - p.s.armor * 1.5) * dt;
+        p.hurt = 0.12;
+        p.x += nx * 45 * dt; p.y += ny * 45 * dt;
+        if(Math.random() < dt * 9) sfxHit();
+        if(p.hp <= 0) killPlayer();
+      }
+    } else {
+      var push = (rr - d) * 0.5;
+      p.x += nx * push; p.y += ny * push;
+      e.x -= nx * push; e.y -= ny * push;
+    }
+  }
+}
+
+function killEnemy(e){
+  e.dead = true;
+  e.respawn = rand(4, 9);
+  game.kills++;
+  gainDna(e.sp.dna, e.x, e.y);
+  burst(e.x, e.y, e.sp.color, 22, 180, 4);
+  sfxEat();
+}
+
+function killPlayer(){
+  var p = player;
+  game.deaths++;
+  p.hp = p.maxHp * 0.6;
+  p.invuln = 2.5;
+  p.x = world.w/2; p.y = world.h/2;
+  p.vx = 0; p.vy = 0;
+  var lost = Math.floor(p.dna * 0.2);
+  p.dna -= lost;
+  burst(p.x, p.y, '#ff6b8a', 30, 200, 4);
+  floatText(p.x, p.y - 30, '被吞噬了！', '#ff8fa8');
+  sfxDeath();
+}
+
+function gainDna(n, x, y){
+  player.dna += n;
+  game.totalDna += n;
+  floatText(x, y - 12, '+' + n + ' DNA', '#8ff0c0');
+}
+
+function spawnPortal(){
+  var a = rand(0, TAU);
+  var d = rand(650, 950);
+  portal = {
+    x: clamp(player.x + Math.cos(a)*d, 120, world.w - 120),
+    y: clamp(player.y + Math.sin(a)*d, 120, world.h - 120),
+    r: 30, t: 0
+  };
+  burst(portal.x, portal.y, ERAS[game.era].accent, 30, 200, 4);
+  sfxOpen();
+  floatText(portal.x, portal.y - 60, '进化之门已开启', ERAS[game.era].accent);
+}
+
+/* ============================================================
+   按键分发
+   ============================================================ */
+function onPress(k){
+  if(game.state === 'play'){
+    if(k === 'space' && player.dashCd <= 0 && player.dashT <= 0){
+      player.dashT = 0.17; player.dashCd = player.s.dashCd;
+      sfx(520, 0.14, 'square', 0.03);
+    }
+    if(k === 'e'){
+      if(npc && dist(npc.x, npc.y, player.x, player.y) < player.r + npc.r + 60) talkToNpc();
+    }
+    if(k === 'tab' || k === 'escape') openEvolve();
+  } else if(game.state === 'intro'){
+    if(k === 'space' || k === 'enter' || k === 'e') closeIntro();
+  } else if(game.state === 'dialog'){
+    if(k === 'space' || k === 'enter' || k === 'e') dlgAdvance();
+  } else if(game.state === 'evolve'){
+    if(k === 'tab' || k === 'escape') closeEvolve();
+  } else if(game.state === 'menu'){
+    if(k === 'space' || k === 'enter') startGame();
+  }
+}
+
+/* ============================================================
+   对话系统
+   ============================================================ */
+var dlg = null, typeTimer = null;
+
+function talkToNpc(){
+  if(game.state !== 'play') return;
+  var e = ERAS[game.era];
+  if(npc.first){ npc.first = false; gainDna(2, npc.x, npc.y); }
+  showDialog(e.lore.slice(), function(){ game.state = 'play'; });
+}
+
+function showDialog(nodes, onEnd){
+  game.state = 'dialog';
+  dlg = {nodes:nodes, i:0, onEnd:onEnd, typing:false, full:''};
+  dom.dialog.classList.remove('hidden');
+  renderDlgNode();
+}
+
+function renderDlgNode(){
+  var node = dlg.nodes[dlg.i];
+  if(!node){ closeDialog(); return; }
+  dom.dlgName.textContent = node.name;
+  dom.dlgChoices.classList.add('hidden');
+  dom.dlgChoices.innerHTML = '';
+  dom.dlgHint.textContent = '点击 / 空格 继续 \u25b8';
+  typeText(node.text);
+}
+
+function typeText(text){
+  clearInterval(typeTimer);
+  dlg.full = text;
+  dlg.typing = true;
+  dom.dlgText.textContent = '';
+  var i = 0;
+  typeTimer = setInterval(function(){
+    i++;
+    dom.dlgText.textContent = text.slice(0, i);
+    if(i >= text.length){
+      clearInterval(typeTimer);
+      dlg.typing = false;
+      showChoices();
+    }
+  }, 16);
+}
+
+function finishTyping(){
+  clearInterval(typeTimer);
+  dlg.typing = false;
+  dom.dlgText.textContent = dlg.full;
+  showChoices();
+}
+
+function showChoices(){
+  var node = dlg.nodes[dlg.i];
+  if(node && node.choices){
+    dom.dlgHint.textContent = '';
+    dom.dlgChoices.classList.remove('hidden');
+    dom.dlgChoices.innerHTML = '';
+    for(var ci = 0; ci < node.choices.length; ci++){
+      (function(c){
+        var el = document.createElement('div');
+        el.className = 'choice';
+        el.textContent = c.text;
+        el.addEventListener('click', function(ev){
+          ev.stopPropagation();
+          if(c.next) dlg.nodes.splice(dlg.i + 1, 0, c.next);
+          dlgAdvance(true);
+        });
+        dom.dlgChoices.appendChild(el);
+      })(node.choices[ci]);
+    }
+  }
+}
+
+function dlgAdvance(force){
+  if(!dlg) return;
+  if(dlg.typing && !force){ finishTyping(); return; }
+  var node = dlg.nodes[dlg.i];
+  if(node && node.choices && !force) return;
+  dlg.i++;
+  if(dlg.i >= dlg.nodes.length){ closeDialog(); return; }
+  renderDlgNode();
+}
+
+function closeDialog(){
+  clearInterval(typeTimer);
+  dom.dialog.classList.add('hidden');
+  var cb = dlg && dlg.onEnd;
+  dlg = null;
+  game.state = 'play';
+  if(cb) cb();
+}
+
+dom.dialog.addEventListener('click', function(){ dlgAdvance(); });
+
+/* ============================================================
+   进化树 UI
+   ============================================================ */
+function openEvolve(){
+  if(game.state !== 'play') return;
+  game.state = 'evolve';
+  renderEvolve();
+  dom.evolve.classList.remove('hidden');
+}
+function closeEvolve(){
+  dom.evolve.classList.add('hidden');
+  game.state = 'play';
+}
+
+function renderEvolve(){
+  var total = organTotal();
+  var req = ERAS[game.era].req;
+  var html = '<div class="panel">';
+  html += '<h2>进 化 之 树</h2>';
+  html += '<div style="color:#8fb6d8;font-size:14px;margin-top:10px">DNA：<b style="color:#8ff0c0">' + player.dna +
+          '</b>　·　已进化器官：<b style="color:#9fe4ff">' + total + '</b>　·　开启进化之门需要：<b style="color:#9fe4ff">' + req + '</b></div>';
+  html += '<div class="organs">';
+  for(var i = 0; i < ORGANS.length; i++){
+    var o = ORGANS[i];
+    var lv = organLevel(o.id);
+    var maxed = lv >= o.max;
+    var cost = maxed ? 0 : o.cost[lv];
+    var can = !maxed && player.dna >= cost;
+    var cls = maxed ? 'maxed' : (can ? 'can' : '');
+    html += '<div class="organ ' + cls + '" data-id="' + o.id + '">' +
+      '<div class="oi">' + o.icon + '</div>' +
+      '<div class="on">' + o.name + '<span class="lv">' + lv + '/' + o.max + '</span></div>' +
+      '<div class="od">' + o.desc + '</div>' +
+      '<div class="oc">' + (maxed ? '已完全进化' : (can ? '进化 · ' + cost + ' DNA' : '需要 ' + cost + ' DNA')) + '</div>' +
+    '</div>';
+  }
+  html += '</div><div class="hint">按 <b>Tab</b> 或 <b>Esc</b> 关闭　·　点击器官消耗 DNA 进行进化</div></div>';
+  dom.evolve.innerHTML = html;
+  var cards = dom.evolve.querySelectorAll('.organ');
+  for(var c = 0; c < cards.length; c++){
+    (function(el){
+      el.addEventListener('click', function(){ buyOrgan(el.getAttribute('data-id')); });
+    })(cards[c]);
+  }
+}
+
+function buyOrgan(id){
+  var o = null;
+  for(var i = 0; i < ORGANS.length; i++) if(ORGANS[i].id === id) o = ORGANS[i];
+  if(!o) return;
+  var lv = organLevel(id);
+  if(lv >= o.max) return;
+  var cost = o.cost[lv];
+  if(player.dna < cost) return;
+  player.dna -= cost;
+  player.organs[id] = lv + 1;
+  recompute();
+  player.hp = Math.min(player.maxHp, player.hp + 12);
+  sfxUp();
+  burst(player.x, player.y, '#8ff0c0', 24, 160, 4);
+  renderEvolve();
+}
+
+/* ============================================================
+   渲染
+   ============================================================ */
+function render(){
+  var era = ERAS[game.era];
+  cam.x = clamp(player.x - VW/2, 0, Math.max(0, world.w - VW));
+  cam.y = clamp(player.y - VH/2, 0, Math.max(0, world.h - VH));
+  if(world.w < VW) cam.x = (world.w - VW)/2;
+  if(world.h < VH) cam.y = (world.h - VH)/2;
+
+  drawBackground(era);
+
+  ctx.save();
+  ctx.translate(-cam.x, -cam.y);
+  drawDecor(era);
+  drawFoods(era);
+  if(portal) drawPortal(portal, era);
+  if(npc) drawNpc(npc, era);
+  for(var i = 0; i < enemies.length; i++){
+    var e = enemies[i];
+    if(!e.dead) drawCreature(e.x, e.y, e.r, e.sp.color, e.sp.shape, e.t, e.hurt);
+  }
+  drawPlayer();
+  drawParticles();
+  drawFloaters();
+  ctx.restore();
+
+  drawHUD(era);
+}
+
+function drawBackground(era){
+  var g = ctx.createLinearGradient(0, 0, 0, VH);
+  g.addColorStop(0, era.bg[0]);
+  g.addColorStop(1, era.bg[1]);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, VW, VH);
+
+  ctx.save();
+  ctx.globalAlpha = 0.05;
+  ctx.fillStyle = era.accent;
+  var base = (cam.x * 0.06) % (VW + 400);
+  for(var i = 0; i < 5; i++){
+    var x = i * 337 + 90 - base;
+    ctx.beginPath();
+    ctx.moveTo(x, -50);
+    ctx.lineTo(x + 70, -50);
+    ctx.lineTo(x + 190, VH + 50);
+    ctx.lineTo(x + 30, VH + 50);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+
+  for(var mi = 0; mi < motes.length; mi++){
+    var m = motes[mi];
+    ctx.globalAlpha = m.a;
+    ctx.fillStyle = m.c;
+    ctx.beginPath();
+    ctx.arc(m.x, m.y, m.r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawDecor(era){
+  for(var i = 0; i < decor.length; i++){
+    var d = decor[i];
+    var sway = Math.sin(game.time * 0.7 + d.t) * 4;
+    ctx.save();
+    ctx.translate(d.x, d.y);
+    if(d.kind === 'weed' || d.kind === 'grass'){
+      ctx.strokeStyle = d.c;
+      ctx.lineWidth = 2.4 * d.s;
+      ctx.lineCap = 'round';
+      for(var k = -1; k <= 1; k++){
+        ctx.beginPath();
+        ctx.moveTo(k * 4 * d.s, 0);
+        ctx.quadraticCurveTo(k * 8 * d.s + sway, -16 * d.s, k * 12 * d.s + sway * 1.6, -32 * d.s);
+        ctx.stroke();
+      }
+    } else if(d.kind === 'coral'){
+      ctx.fillStyle = d.c;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.arc(0, 0, 10 * d.s, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(8 * d.s, -6 * d.s, 6 * d.s, 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(-8 * d.s, -4 * d.s, 5 * d.s, 0, TAU); ctx.fill();
+    } else {
+      ctx.fillStyle = '#2a3038';
+      ctx.globalAlpha = 0.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, 12 * d.s, 8 * d.s, d.t, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFoods(era){
+  for(var i = 0; i < foods.length; i++){
+    var f = foods[i];
+    var pulse = 1 + Math.sin(f.t * 3) * 0.18;
+    ctx.globalAlpha = 0.9;
+    ctx.fillStyle = f.color;
+    ctx.shadowColor = f.color;
+    ctx.shadowBlur = 12;
+    ctx.beginPath();
+    ctx.arc(f.x, f.y, f.r * pulse, 0, TAU);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawParticles(){
+  for(var i = 0; i < particles.length; i++){
+    var p = particles[i];
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawFloaters(){
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 14px "Microsoft YaHei",sans-serif';
+  for(var i = 0; i < floaters.length; i++){
+    var f = floaters[i];
+    ctx.globalAlpha = clamp(f.life / f.max, 0, 1);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
+  }
+  ctx.globalAlpha = 1;
+  ctx.textAlign = 'left';
+}
+
+function drawNpc(n, era){
+  var bob = Math.sin(n.t * 1.6) * 4;
+  ctx.save();
+  ctx.translate(n.x, n.y + bob);
+  ctx.globalAlpha = 0.28;
+  ctx.fillStyle = era.accent;
+  ctx.beginPath(); ctx.arc(0, 0, 42 + Math.sin(n.t*2)*4, 0, TAU); ctx.fill();
+  ctx.globalAlpha = 1;
+  var g = ctx.createRadialGradient(-5, -5, 2, 0, 0, 18);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.5, era.accent);
+  g.addColorStop(1, '#1a3a5a');
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, 18, 0, TAU); ctx.fill();
+  ctx.strokeStyle = era.accent;
+  ctx.lineWidth = 1.5;
+  for(var i = 0; i < 3; i++){
+    ctx.globalAlpha = 0.6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 26 + i*8, (26 + i*8) * 0.4, n.t * (0.4 + i*0.2), 0, TAU);
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  var d = dist(n.x, n.y, player.x, player.y);
+  if(d < player.r + n.r + 60){
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 15px "Microsoft YaHei",sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.shadowColor = '#000'; ctx.shadowBlur = 6;
+    ctx.fillText('按 E 对话', n.x, n.y - 52 + bob);
+    ctx.shadowBlur = 0;
+    ctx.textAlign = 'left';
+  }
+}
+
+function drawPortal(pt, era){
+  ctx.save();
+  ctx.translate(pt.x, pt.y);
+  for(var i = 0; i < 5; i++){
+    var a = pt.t * (0.6 + i*0.25) + i * 1.2;
+    var rr = pt.r * (0.5 + i * 0.14);
+    ctx.globalAlpha = 0.5 - i * 0.07;
+    ctx.strokeStyle = era.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, rr, a, a + 2.2);
+    ctx.stroke();
+  }
+  var g = ctx.createRadialGradient(0, 0, 2, 0, 0, pt.r);
+  g.addColorStop(0, '#ffffff');
+  g.addColorStop(0.4, era.accent);
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(0, 0, pt.r, 0, TAU); ctx.fill();
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  if(Math.random() < 0.4){
+    var ang = rand(0, TAU);
+    particles.push({
+      x: pt.x + Math.cos(ang)*pt.r, y: pt.y + Math.sin(ang)*pt.r,
+      vx: -Math.cos(ang)*30, vy: -Math.sin(ang)*30, life:0.7, max:0.7, r:2, color:era.accent, g:0
+    });
+  }
+}
+
+function blobPath(r, t, wobble){
+  ctx.beginPath();
+  for(var i = 0; i <= 24; i++){
+    var a = i/24 * TAU;
+    var rr = r * (1 + Math.sin(a*3 + t*2) * wobble);
+    var px = Math.cos(a)*rr, py = Math.sin(a)*rr;
+    if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+}
+
+function drawCreature(x, y, r, color, shape, t, hurt){
+  ctx.save();
+  ctx.translate(x, y);
+  if(hurt > 0){ ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 20; }
+  var body = hurt > 0 ? '#ffffff' : color;
+
+  if(shape === 'blob'){
+    ctx.fillStyle = body;
+    blobPath(r, t, 0.08); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.25)';
+    ctx.beginPath(); ctx.arc(-r*0.2, -r*0.15, r*0.3, 0, TAU); ctx.fill();
+  }
+  else if(shape === 'virus'){
+    ctx.strokeStyle = body; ctx.lineWidth = 2;
+    for(var i = 0; i < 10; i++){
+      var a = i/10 * TAU + t * 0.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*r*0.8, Math.sin(a)*r*0.8);
+      ctx.lineTo(Math.cos(a)*r*1.5, Math.sin(a)*r*1.5);
+      ctx.stroke();
+    }
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    for(var j = 0; j <= 6; j++){
+      var a2 = j/6 * TAU + t*0.5;
+      var px = Math.cos(a2)*r*0.85, py = Math.sin(a2)*r*0.85;
+      if(j===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.35)';
+    ctx.beginPath(); ctx.arc(0, 0, r*0.35, 0, TAU); ctx.fill();
+  }
+  else if(shape === 'shell'){
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(0, 0, r*1.15, r*0.85, 0, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.lineWidth = 1.5;
+    for(var s = -2; s <= 2; s++){
+      ctx.beginPath();
+      ctx.moveTo(s * r*0.4, -r*0.7);
+      ctx.lineTo(s * r*0.4, r*0.7);
+      ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.3)';
+    ctx.beginPath(); ctx.ellipse(-r*0.3, -r*0.3, r*0.4, r*0.25, -0.5, 0, TAU); ctx.fill();
+  }
+  else if(shape === 'sponge'){
+    ctx.fillStyle = body;
+    ctx.beginPath();
+    for(var m = 0; m <= 16; m++){
+      var am = m/16 * TAU;
+      var rm = r * (1 + Math.sin(am*5 + t) * 0.12);
+      var mx = Math.cos(am)*rm, my = Math.sin(am)*rm*0.9;
+      if(m===0) ctx.moveTo(mx,my); else ctx.lineTo(mx,my);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.3)';
+    for(var p2 = 0; p2 < 6; p2++){
+      var ap = p2/6*TAU + t*0.3;
+      ctx.beginPath(); ctx.arc(Math.cos(ap)*r*0.5, Math.sin(ap)*r*0.45, r*0.12, 0, TAU); ctx.fill();
+    }
+  }
+  else if(shape === 'shrimp'){
+    ctx.rotate(Math.sin(t*1.5)*0.12);
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(0, 0, r*1.25, r*0.6, 0, 0, TAU); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-r*1.1, 0);
+    ctx.lineTo(-r*1.9, -r*0.55);
+    ctx.lineTo(-r*1.9, r*0.55);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = body; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(r*1.1, -r*0.2); ctx.lineTo(r*2.1, -r*0.9); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(r*1.1, r*0.2); ctx.lineTo(r*2.1, r*0.9); ctx.stroke();
+    ctx.fillStyle = '#101820';
+    ctx.beginPath(); ctx.arc(r*0.7, -r*0.2, r*0.15, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(r*0.7, r*0.2, r*0.15, 0, TAU); ctx.fill();
+  }
+  else if(shape === 'fish'){
+    ctx.rotate(Math.sin(t*2)*0.08);
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(0, 0, r*1.2, r*0.72, 0, 0, TAU); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-r*1.05, 0);
+    ctx.lineTo(-r*1.9, -r*0.65);
+    ctx.lineTo(-r*1.9, r*0.65);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.25)';
+    ctx.beginPath(); ctx.ellipse(0, -r*0.3, r*0.7, r*0.2, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#0b1016';
+    ctx.beginPath(); ctx.arc(r*0.6, -r*0.15, r*0.16, 0, TAU); ctx.fill();
+  }
+  else if(shape === 'insect'){
+    var flap = Math.abs(Math.sin(t*14)) * 0.5 + 0.4;
+    ctx.fillStyle = 'rgba(200,240,255,.35)';
+    ctx.beginPath(); ctx.ellipse(-r*0.2, -r*0.9, r*1.2, r*0.32, -0.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-r*0.2, r*0.9, r*1.2, r*0.32, 0.5, 0, TAU); ctx.fill();
+    ctx.save();
+    ctx.scale(1, flap);
+    ctx.fillStyle = 'rgba(160,220,255,.25)';
+    ctx.beginPath(); ctx.ellipse(0, -r*0.8, r*1.0, r*0.3, -0.4, 0, TAU); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(0, 0, r*1.25, r*0.42, 0, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(r*1.15, 0, r*0.38, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#0b1016';
+    ctx.beginPath(); ctx.arc(r*1.3, -r*0.15, r*0.13, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(r*1.3, r*0.15, r*0.13, 0, TAU); ctx.fill();
+  }
+  else if(shape === 'bug'){
+    ctx.fillStyle = body;
+    for(var b = -2; b <= 2; b++){
+      ctx.beginPath();
+      ctx.arc(b * r*0.5, Math.sin(t*3 + b)*r*0.12, r*0.42, 0, TAU);
+      ctx.fill();
+    }
+    ctx.fillStyle = '#0b1016';
+    ctx.beginPath(); ctx.arc(r*1.05, -r*0.2, r*0.14, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(r*1.05, r*0.2, r*0.14, 0, TAU); ctx.fill();
+  }
+  else if(shape === 'amphib'){
+    ctx.fillStyle = body;
+    blobPath(r, t, 0.06); ctx.fill();
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.beginPath(); ctx.ellipse(-r*0.9, r*0.5, r*0.45, r*0.22, 0.5, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(r*0.9, r*0.5, r*0.45, r*0.22, -0.5, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#0b1016';
+    ctx.beginPath(); ctx.arc(-r*0.3, -r*0.3, r*0.16, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(r*0.3, -r*0.3, r*0.16, 0, TAU); ctx.fill();
+  }
+  else if(shape === 'dino'){
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(0, 0, r*1.1, r*0.72, 0, 0, TAU); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-r*1.0, -r*0.1);
+    ctx.quadraticCurveTo(-r*2.2, -r*0.4, -r*2.6, r*0.2);
+    ctx.quadraticCurveTo(-r*1.8, r*0.1, -r*1.0, r*0.35);
+    ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(r*0.95, -r*0.55, r*0.42, 0, TAU); ctx.fill();
+    ctx.fillStyle = body;
+    ctx.beginPath(); ctx.ellipse(r*0.55, r*0.7, r*0.22, r*0.5, 0.2, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(-r*0.35, r*0.72, r*0.22, r*0.5, -0.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#0b1016';
+    ctx.beginPath(); ctx.arc(r*1.15, -r*0.65, r*0.12, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+
+  if(hurt > 0){
+    ctx.globalAlpha = hurt * 5;
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, r * 1.15, 0, TAU); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+}
+
+function drawPlayer(){
+  var p = player;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  var flick = (p.invuln > 0 && Math.floor(p.invuln * 14) % 2 === 0) ? 0.45 : 1;
+  ctx.globalAlpha = flick;
+
+  // 鞭毛
+  var fl = organLevel('flagellum');
+  if(fl > 0){
+    ctx.strokeStyle = ERAS[game.era].accent;
+    ctx.lineWidth = 2 + fl * 0.5;
+    ctx.lineCap = 'round';
+    for(var f = -1; f <= 1; f++){
+      ctx.beginPath();
+      var bx = -p.r * 0.8, by = f * p.r * 0.45;
+      ctx.moveTo(bx, by);
+      for(var seg = 1; seg <= 4; seg++){
+        var sx = bx - seg * p.r * 0.5;
+        var sy = by + Math.sin(p.t * 9 + seg * 1.3 + f) * p.r * 0.32;
+        ctx.lineTo(sx, sy);
+      }
+      ctx.stroke();
+    }
+  }
+
+  // 齿刺
+  var sp = organLevel('spikes');
+  if(sp > 0){
+    ctx.strokeStyle = '#ffe08a';
+    ctx.lineWidth = 2;
+    for(var i = 0; i < 4 + sp * 2; i++){
+      var a = i / (4 + sp*2) * TAU + p.t * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a)*p.r*0.85, Math.sin(a)*p.r*0.85);
+      ctx.lineTo(Math.cos(a)*(p.r + 4 + sp*2.2), Math.sin(a)*(p.r + 4 + sp*2.2));
+      ctx.stroke();
+    }
+  }
+
+  // 身体
+  var g = ctx.createRadialGradient(-p.r*0.3, -p.r*0.35, p.r*0.1, 0, 0, p.r);
+  g.addColorStop(0, '#eafff8');
+  g.addColorStop(0.45, '#7fe6c8');
+  g.addColorStop(1, '#2a9f88');
+  ctx.fillStyle = g;
+  blobPath(p.r, p.t, 0.07);
+  ctx.fill();
+
+  // 甲壳
+  var sh = organLevel('shell');
+  if(sh > 0){
+    ctx.strokeStyle = 'rgba(200,230,255,' + (0.35 + sh*0.12) + ')';
+    ctx.lineWidth = 2.5 + sh * 0.6;
+    ctx.beginPath(); ctx.arc(0, 0, p.r * 1.12, 0, TAU); ctx.stroke();
+  }
+
+  // 细胞核
+  var nu = organLevel('nucleus');
+  if(nu > 0){
+    ctx.fillStyle = 'rgba(90,220,255,.85)';
+    ctx.shadowColor = '#5ce0ff'; ctx.shadowBlur = 8 + nu*4;
+    ctx.beginPath(); ctx.arc(0, 0, p.r * (0.24 + nu*0.04), 0, TAU); ctx.fill();
+    ctx.shadowBlur = 0;
+  } else {
+    ctx.fillStyle = 'rgba(30,80,90,.6)';
+    ctx.beginPath(); ctx.arc(0, 0, p.r * 0.28, 0, TAU); ctx.fill();
+  }
+
+  // 眼睛（鳍足/鳍足之后象征感官）
+  var fi = organLevel('fins');
+  if(fi > 0){
+    ctx.fillStyle = '#0b1016';
+    ctx.beginPath(); ctx.arc(p.r*0.4, -p.r*0.3, p.r*0.16, 0, TAU); ctx.fill();
+    ctx.beginPath(); ctx.arc(p.r*0.4, p.r*0.3, p.r*0.16, 0, TAU); ctx.fill();
+  }
+
+  // 受击圈
+  if(p.hurt > 0){
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, p.r * 1.25, 0, TAU); ctx.stroke();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+
+  // 冲刺冷却环
+  if(p.dashCd > 0 && p.s.dashCd > 0){
+    var frac = 1 - p.dashCd / p.s.dashCd;
+    ctx.strokeStyle = 'rgba(140,230,255,.7)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r + 7, -Math.PI/2, -Math.PI/2 + frac * TAU);
+    ctx.stroke();
+  }
+}
+
+function drawHUD(era){
+  var p = player;
+  var total = organTotal();
+  var req = era.req;
+
+  // 血条
+  var bw = 250, bh = 16, bx = 24, by = 24;
+  ctx.fillStyle = 'rgba(0,0,0,.42)';
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(bx, by, bw, bh, 8); else ctx.rect(bx, by, bw, bh);
+  ctx.fill();
+  var hpFrac = clamp(p.hp / p.maxHp, 0, 1);
+  var hg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+  hg.addColorStop(0, '#ff6b8a');
+  hg.addColorStop(1, '#7fe6c8');
+  ctx.fillStyle = hg;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(bx, by, Math.max(4, bw * hpFrac), bh, 8); else ctx.rect(bx, by, bw * hpFrac, bh);
+  ctx.fill();
+  ctx.fillStyle = '#eaf6ff';
+  ctx.font = 'bold 12px "Microsoft YaHei",sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText('生命 ' + Math.ceil(p.hp) + ' / ' + Math.round(p.maxHp), bx + 10, by + 12);
+
+  // DNA / 进化
+  ctx.font = 'bold 15px "Microsoft YaHei",sans-serif';
+  ctx.fillStyle = '#8ff0c0';
+  ctx.fillText('\u25c6 DNA  ' + p.dna, bx, by + 46);
+  ctx.fillStyle = total >= req ? '#9fe4ff' : '#7fa8c8';
+  ctx.fillText('\u269b 器官  ' + total + ' / ' + req, bx, by + 70);
+
+  // 纪元名
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 17px "Microsoft YaHei",sans-serif';
+  ctx.fillStyle = era.accent;
+  ctx.fillText(era.name, VW - 24, 42);
+  ctx.font = '13px "Microsoft YaHei",sans-serif';
+  ctx.fillStyle = '#7fa8c8';
+  ctx.fillText(era.time, VW - 24, 64);
+
+  // 目标提示
+  ctx.font = '13px "Microsoft YaHei",sans-serif';
+  if(portal){
+    ctx.fillStyle = '#9fe4ff';
+    ctx.fillText('\u25b8 进化之门已开启，前往发光处', VW - 24, 88);
+  } else if(total < req){
+    ctx.fillStyle = '#7fa8c8';
+    ctx.fillText('\u25b8 进化更多器官以开启进化之门', VW - 24, 88);
+  }
+
+  // 小地图
+  var mw = 168, mh = 118, mx = VW - mw - 24, my = 104;
+  ctx.fillStyle = 'rgba(0,0,0,.38)';
+  ctx.strokeStyle = 'rgba(140,200,255,.3)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  if(ctx.roundRect) ctx.roundRect(mx, my, mw, mh, 8); else ctx.rect(mx, my, mw, mh);
+  ctx.fill(); ctx.stroke();
+  var sx = mw / world.w, sy = mh / world.h;
+  for(var i = 0; i < enemies.length; i++){
+    var e = enemies[i];
+    if(e.dead) continue;
+    ctx.fillStyle = e.sp.color;
+    ctx.globalAlpha = 0.75;
+    ctx.fillRect(mx + e.x*sx - 1.5, my + e.y*sy - 1.5, 3, 3);
+  }
+  ctx.globalAlpha = 1;
+  if(npc){
+    ctx.fillStyle = era.accent;
+    ctx.beginPath(); ctx.arc(mx + npc.x*sx, my + npc.y*sy, 3.5, 0, TAU); ctx.fill();
+  }
+  if(portal){
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(mx + portal.x*sx, my + portal.y*sy, 4, 0, TAU); ctx.fill();
+  }
+  ctx.fillStyle = '#8ff0c0';
+  ctx.beginPath(); ctx.arc(mx + p.x*sx, my + p.y*sy, 4, 0, TAU); ctx.fill();
+
+  // 操作提示
+  ctx.textAlign = 'center';
+  ctx.font = '13px "Microsoft YaHei",sans-serif';
+  ctx.fillStyle = 'rgba(180,215,240,.55)';
+  ctx.fillText('WASD 移动　·　空格 冲刺　·　E 对话　·　Tab 进化之树', VW/2, VH - 20);
+  ctx.textAlign = 'left';
+}
+
+/* ============================================================
+   主循环
+   ============================================================ */
+var last = performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  var dt = (now - last) / 1000;
+  last = now;
+  if(dt > 0.05) dt = 0.05;
+  if(game.state !== 'menu') update(dt);
+  if(player) render();
+}
+
+/* ============================================================
+   按钮 / 启动
+   ============================================================ */
+document.getElementById('startBtn').addEventListener('click', function(){
+  if(game.state === 'menu') startGame();
+});
+document.getElementById('introBtn').addEventListener('click', function(){
+  if(game.state === 'intro') closeIntro();
+});
+document.getElementById('againBtn').addEventListener('click', function(){ startGame(); });
+document.getElementById('soundBtn').addEventListener('click', function(){
+  soundOn = !soundOn;
+  this.textContent = '音效：' + (soundOn ? '开' : '关');
+  if(soundOn) sfx(660, 0.12, 'sine', 0.05);
+});
+
+player = {
+  x:0, y:0, vx:0, vy:0, r:11, hp:100, maxHp:100,
+  organs:{}, dna:0, hurt:0, invuln:0, t:0,
+  dashT:0, dashCd:0, dashDx:1, dashDy:0, s:{}
+};
+for(var bk in BASE) player.s[bk] = BASE[bk];
+
+requestAnimationFrame(loop);
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+演化纪元 · 第三方素材授权 / Third-Party Asset Credits
+
+本项目使用的图片素材均来自 OpenGameArt.org，授权为 CC0 1.0（公共领域），可自由用于个人与商业项目。
+
+1) Kenney Fish Pack
+   作者：Kenney Vleugels (kenney.nl)
+   来源：https://opengameart.org/content/fish-pack-0
+   授权：CC0 1.0
+   使用文件：assets/sea/fish_*.png, seaweed_*.png, rock_*.png, bubble_a.png,
+             background_seaweed_*.png, background_rock_*.png
+
+2) Sea World Pack (Fisholution)
+   作者：见素材包说明
+   来源：https://opengameart.org/content/sea-world-pack
+   授权：CC0 1.0
+   使用文件：assets/sea/sheets/enemies_fish.png, enemies_not_fish.png,
+             sand_creatures.png, sea_shells.png, sea_weeds.png, sea_rocks.png
+
+3) Prerendered underwater sprites
+   作者：Bas de Reuver
+   来源：https://opengameart.org/content/prerendered-underwater-sprites
+   授权：CC0 1.0
+   使用文件：assets/sea/squid_*.png, stingray_1.png, star_1.png
+
+4) Viruses Germs Dirts
+   作者：Lyricsz
+   来源：https://opengameart.org/content/viruses-germs-dirts
+   授权：CC0 1.0
+   使用文件：assets/cell/germ1.png ... germ6.png
+
+5) Cell
+   来源：https://opengameart.org/content/cell
+   授权：CC0 1.0
+   使用文件：assets/cell/cell.png
+
+6) 程序化生成贴图（本项目原创）
+   模块：js/render/textures.js
+   说明：生物皮肤/甲壳、地面、岩石、木头、叶片等 albedo / 法线 / 粗糙度贴图
+         均在运行时用代码生成，不依赖任何外部图片文件，无需署名。
+   参考方向：https://opengameart.org （CC0 素材检索）、https://ambientcg.com、
+             https://polyhaven.com（PBR 贴图思路参考）
+
+CC0 1.0 全文：https://creativecommons.org/publicdomain/zero/1.0/

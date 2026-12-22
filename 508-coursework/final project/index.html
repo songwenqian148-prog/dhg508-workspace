@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>演化纪元 · Evolution Era</title>
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./js/vendor/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="cellCanvas"></canvas>
+<canvas id="gl"></canvas>
+<canvas id="fx" class="hidden"></canvas>
+
+<div id="hud" class="hud hidden">
+  <div class="hud-top">
+    <div class="hud-left">
+      <div class="bar hp"><i id="hudHp"></i><span id="hudHpTx">100 / 100</span></div>
+      <div class="bar xp"><i id="hudDna"></i><span id="hudDnaTx">0 / 3</span></div>
+    </div>
+    <div class="hud-right">
+      <div class="traits" id="hudTraits"></div>
+      <div class="stage-tag" id="hudStage">细胞期</div>
+    </div>
+  </div>
+  <div class="hud-bottom" id="hudBottom"></div>
+  <div class="hud-tip" id="hudTip"></div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<div id="menu" class="screen">
+  <div class="panel center">
+    <h1 class="title">演 化 纪 元</h1>
+    <div class="subtitle">EVOLUTION &nbsp; ERA</div>
+    <div class="divider"></div>
+    <p class="lead">
+      从深海热泉里的第一个细胞，到拥有四肢、族群与心智的生命。<br>
+      吞噬、变异、选择器官，让行为塑造性格，让性格决定形态，<br>
+      一步步走出属于你自己的进化之路。
+    </p>
+    <div class="divider"></div>
+    <div class="keys">
+      <div class="keyrow"><span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> 移动 / 方向键</div>
+      <div class="keyrow"><span class="kbd">空格</span> 冲刺 / 跳跃</div>
+      <div class="keyrow"><span class="kbd">E</span> 交互：奇观 · 社交 · 采集</div>
+      <div class="keyrow"><span class="kbd">Tab</span> 打开进化之树</div>
+      <div class="keyrow"><span class="kbd">F</span> 族群阶段：指挥同伴</div>
+      <div class="keyrow"><span class="kbd">B</span> 族群阶段：建造营地</div>
+      <div class="keyrow"><span class="kbd">鼠标</span> 拖拽旋转视角 · 滚轮缩放</div>
+    </div>
+    <div class="divider"></div>
+    <div class="row">
+      <div class="btn" id="startBtn">开 始 演 化</div>
+      <div class="btn ghost" id="continueBtn">继 续 存 档</div>
+      <div class="btn ghost" id="soundBtn">音效：开</div>
+    </div>
+  </div>
+</div>
+
+<div id="intro" class="screen hidden">
+  <div class="panel eraCard">
+    <div class="eraNo" id="introNo">纪元 一</div>
+    <div class="eraName" id="introName">太古宙</div>
+    <div class="eraTime" id="introTime">约 38 亿年前</div>
+    <div class="eraText" id="introText"></div>
+    <div class="divider"></div>
+    <div class="center"><div class="btn" id="introBtn">进 入 纪 元</div></div>
+  </div>
+</div>
+
+<div id="interact" class="interact hidden">
+  <div class="iPanel">
+    <div class="iTitle" id="iTitle"></div>
+    <div class="iDesc" id="iDesc"></div>
+    <div class="iActions" id="iActions"></div>
+    <div class="iHint">按 <b>1</b> / <b>2</b> 选择　·　<b>Esc</b> 取消</div>
+  </div>
+</div>
+
+<div id="evolve" class="screen hidden"></div>
+
+<div id="build" class="screen hidden"></div>
+
+<div id="ending" class="screen hidden">
+  <div class="panel center">
+    <h1 class="title" id="endingTitle">智 慧 黎 明</h1>
+    <div class="subtitle" id="endingSub">THE DAWN OF MIND</div>
+    <div class="divider"></div>
+    <div id="endingText" class="lead"></div>
+    <div class="divider"></div>
+    <div id="endingStats" class="stats"></div>
+    <div class="row">
+      <div class="btn" id="againBtn">再 次 演 化</div>
+    </div>
+  </div>
+</div>
+
+<div id="loading" class="screen hidden">
+  <div class="panel center">
+    <div class="subtitle">正在进入三维世界…</div>
+    <div class="spinner"></div>
+    <div class="lead" id="loadingTip">正在加载三维引擎…</div>
+  </div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

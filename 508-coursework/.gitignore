@@ -1,0 +1,25 @@
+# --- secrets (never commit) ---
+.env
+**/.env
+.env.*
+**/.dev.vars
+
+# --- dependencies / local run output ---
+node_modules/
+**/node_modules/
+.wrangler/
+**/test-results/
+**/playwright-report/
+**/__pycache__/
+*.pyc
+.venv/
+
+# --- large generated artefacts, kept locally / in cloud storage ---
+week-07/artifacts/
+week-08/artifacts/
+week-09/artifacts/
+week-10/artifacts/
+final project/_archive/
+final project/_backup_陋巷纪年_原始/
+final project/node_modules/
+**/*.log

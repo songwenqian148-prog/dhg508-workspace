@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>《陋巷纪年》试玩反馈</title>
+<style>
+  body { font-family: "Songti SC", serif; background:#14110c; color:#e8dcc4; margin:0; padding:32px; }
+  h1 { font-size:22px; font-weight:500; letter-spacing:.1em; }
+  p { color:#a89a80; line-height:1.8; font-size:14px; }
+  label { display:block; margin:18px 0 6px; color:#d9bf82; font-size:13px; letter-spacing:.08em; }
+  input, textarea { width:100%; max-width:640px; background:#1d1710; color:#e8dcc4;
+    border:1px solid #4a3d27; padding:8px 10px; font-family:inherit; font-size:14px; }
+  textarea { min-height:90px; resize:vertical; }
+  button { margin-top:22px; background:#d9bf82; color:#14110c; border:0; padding:10px 18px;
+    font-family:inherit; font-size:15px; letter-spacing:.1em; cursor:pointer; }
+  pre { background:#1d1710; border:1px solid #4a3d27; padding:12px; max-width:640px;
+    white-space:pre-wrap; font-size:13px; color:#cfc2a8; display:none; }
+</style>
+</head>
+<body>
+  <h1>《陋巷纪年》试玩反馈</h1>
+  <p>请用电脑玩（手机玩不了）。打开 <a style="color:#d9bf82" href="https://louxiang.louxiang.workers.dev" target="_blank">louxiang.louxiang.workers.dev</a>，
+     点「开始千年生存」，玩 5–10 分钟。</p>
+
+  <label>1. 你觉得最不顺的一处是什么？（原话）</label>
+  <textarea id="q1" placeholder="例如：走了半天不知道自己要干嘛"></textarea>
+
+  <label>2. 哪一刻你觉得"懂了"或者有意思？</label>
+  <textarea id="q2"></textarea>
+
+  <label>3. 有没有哪句话、哪个数字让你不相信？</label>
+  <textarea id="q3"></textarea>
+
+  <label>4. 你会怎么跟朋友介绍它？</label>
+  <input id="q4" placeholder="一句话">
+
+  <button id="go">生成 JSON</button>
+  <pre id="out"></pre>
+
+<script>
+document.getElementById('go').onclick = function () {
+  const data = {
+    at: new Date().toISOString().slice(0, 10),
+    q1_worst: document.getElementById('q1').value.trim(),
+    q2_moment: document.getElementById('q2').value.trim(),
+    q3_doubt: document.getElementById('q3').value.trim(),
+    q4_pitch: document.getElementById('q4').value.trim()
+  };
+  const out = document.getElementById('out');
+  out.style.display = 'block';
+  out.textContent = JSON.stringify(data, null, 2);
+};
+</script>
+</body>
+</html>
