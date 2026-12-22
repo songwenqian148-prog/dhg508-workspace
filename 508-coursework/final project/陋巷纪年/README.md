@@ -3,6 +3,7 @@
 **A rat's chapter: 1640 京师大疫.** A short, first-person historical survival game played as a rat in Beijing during the great plague of 1640. The rat cannot read, does not understand politics, and never knows it is living through a historical event. It survives, witnesses, and carries fragments of evidence back to its nest; the player assembles those fragments into incompatible explanations, and the game never says which one is true.
 
 - **Live:** https://louxiang.louxiang.workers.dev
+- **GitHub Pages mirror:** https://songwenqian148-prog.github.io/dhg508-workspace/
 - **Course:** DHG508 Critical Digital History · final project · Wenqian Song
 
 ## About — historical note
