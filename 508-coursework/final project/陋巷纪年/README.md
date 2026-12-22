@@ -55,3 +55,8 @@ A headless boot probe (`week-09/code/probe_error.mjs`) opens the game and fails 
 ## Design boundary
 
 One chapter (1640), four events, twelve fragments, four hypotheses, three endings. The evidence board is a list, not a drag-and-drop board. The game never adjudicates between explanations; the verdict and the reconstruction are generated text and labelled as such.
+
+
+## Week 6 individual task
+
+Agreed with Bo: expand the rat's subjectivity (reading on animal-perspective history) and add NPCs the rat can interact with. Full record and project plan: [week-06/individual-task.md](../../week-06/individual-task.md).
